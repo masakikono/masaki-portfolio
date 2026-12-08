@@ -33,15 +33,30 @@ jobs:
         run: npm ci
       - name: Resolve adapter dependencies
         run: |
-          npm install --save-exact @opennextjs/cloudflare
-          npm install --save-dev --save-exact wrangler
+          npm install --save-exact next@16.4.5 @opennextjs/cloudflare@1.20.20
+          npm install --save-dev --save-exact eslint-config-next@16.4.5 wrangler@4.171.1
           npm ls next @opennextjs/cloudflare wrangler
+      - name: Audit dependencies (report only)
+        run: |
+          npm audit --json > npm-audit.json || true
+          npm audit --omit=dev || true
+          cat npm-audit.json
       - name: Next.js build
         run: npm run build
       - name: OpenNext build
         run: npx --no-install opennextjs-cloudflare build
       - name: Wrangler dry run only
         run: npx --no-install wrangler deploy --dry-run --outdir .wrangler/dry-run
+      - name: Save dependency resolution and audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-dependency-review
+          path: |
+            package.json
+            package-lock.json
+            npm-audit.json
+          retention-days: 3
       - name: Record resolved versions
         if: always()
         run: npm ls next @opennextjs/cloudflare wrangler || true
