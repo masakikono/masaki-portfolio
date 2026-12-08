@@ -1,0 +1,47 @@
+name: Cloudflare migration build check
+on:
+  push:
+    branches: [migration/cloudflare]
+    paths:
+      - '.github/workflows/cloudflare-check.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'wrangler.jsonc'
+      - 'open-next.config.ts'
+      - 'src/**'
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-migration-check
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.ref == 'refs/heads/migration/cloudflare'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install baseline dependencies
+        run: npm ci
+      - name: Resolve adapter dependencies
+        run: |
+          npm install --save-exact @opennextjs/cloudflare
+          npm install --save-dev --save-exact wrangler
+          npm ls next @opennextjs/cloudflare wrangler
+      - name: Next.js build
+        run: npm run build
+      - name: OpenNext build
+        run: npx --no-install opennextjs-cloudflare build
+      - name: Wrangler dry run only
+        run: npx --no-install wrangler deploy --dry-run --outdir .wrangler/dry-run
+      - name: Record resolved versions
+        if: always()
+        run: npm ls next @opennextjs/cloudflare wrangler || true
