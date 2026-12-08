@@ -36,10 +36,16 @@ jobs:
           npm install --save-exact next@16.4.5 @opennextjs/cloudflare@1.20.20
           npm install --save-dev --save-exact eslint-config-next@16.4.5 wrangler@4.171.1
           npm ls next @opennextjs/cloudflare wrangler
+      - name: Apply compatible security updates
+        run: |
+          npm audit fix --package-lock-only --ignore-scripts || true
+          npm ci
+          node -e 'for (const [p,v] of Object.entries({next:"16.4.5","@opennextjs/cloudflare":"1.20.20",wrangler:"4.171.1"})) { if(require(p+"/package.json").version!==v) throw Error(p+" version changed") }'
       - name: Audit dependencies (report only)
         run: |
           npm audit --json > npm-audit.json || true
-          npm audit --omit=dev || true
+          npm audit --omit=dev --json > npm-audit-production.json || true
+          cat npm-audit-production.json
           cat npm-audit.json
       - name: Next.js build
         run: npm run build
@@ -56,6 +62,7 @@ jobs:
             package.json
             package-lock.json
             npm-audit.json
+            npm-audit-production.json
           retention-days: 3
       - name: Record resolved versions
         if: always()
