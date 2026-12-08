@@ -40,3 +40,16 @@ jobs:
       - run: npx --no-install opennextjs-cloudflare build
       - run: npx --no-install wrangler deploy --dry-run --outdir .wrangler/dry-run
       - run: sha256sum -c /tmp/manifest.sha256
+      - name: Local Worker smoke test (no deployment)
+        run: |
+          npx --no-install wrangler dev --local --ip 127.0.0.1 --port 8787 > /tmp/worker.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/worker.log' EXIT
+          for i in $(seq 1 45); do
+            if curl --fail --silent --max-time 3 http://127.0.0.1:8787/ > /dev/null; then break; fi
+            sleep 2
+          done
+          for route in / /about /coffee-tools /brew-advisor /roast-timer /robots.txt /sitemap.xml; do
+            curl --fail --silent --show-error --max-time 20 "http://127.0.0.1:8787$route" > /dev/null
+            echo "PASS $route"
+          done
