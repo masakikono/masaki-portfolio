@@ -123,7 +123,7 @@ const BaristaBench = () => {
               <div className="flex justify-between items-start mb-12">
                 <div>
                   <h4 className="text-[10px] font-bold tracking-[0.4em] text-[#daa520] uppercase mb-4">{t.bench.roastProfile}</h4>
-                  <h3 className="text-4xl font-light text-white tracking-tight">Precision Extraction Yield</h3>
+                  <h1 className="text-4xl font-light text-white tracking-tight">Precision Extraction Yield</h1>
                 </div>
                 <div className="flex gap-3">
                   <button 
@@ -254,6 +254,7 @@ const BaristaBench = () => {
                       value={doseInput}
                       onChange={(e) => handleDoseChange(e.target.value)}
                       className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#daa520] transition-colors"
+                      aria-label="Dose (g)"
                       placeholder="18.0"
                     />
                     <div className="flex gap-2">
@@ -285,6 +286,7 @@ const BaristaBench = () => {
                       value={yieldInput}
                       onChange={(e) => handleYieldChange(e.target.value)}
                       className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#daa520] transition-colors"
+                      aria-label="Beverage weight (g)"
                       placeholder="36.0"
                     />
                     <div className="flex gap-2">
@@ -316,6 +318,7 @@ const BaristaBench = () => {
                       value={tdsInput}
                       onChange={(e) => handleTdsChange(e.target.value)}
                       className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#daa520] transition-colors"
+                      aria-label="TDS (%)"
                       placeholder="9.00"
                     />
                     <div className="flex gap-2">
