@@ -5,9 +5,17 @@ on:
     paths:
       - 'package.json'
       - 'package-lock.json'
+      - 'src/**'
+      - 'public/**'
+      - 'wrangler.jsonc'
+      - 'open-next.config.ts'
+      - 'next.config.ts'
+      - '.github/workflows/cloudflare-reproducibility.yml'
 permissions:
   contents: read
-  actions: read
+concurrency:
+  group: cloudflare-locked-check
+  cancel-in-progress: true
 jobs:
   verify:
     if: github.ref == 'refs/heads/migration/cloudflare'
