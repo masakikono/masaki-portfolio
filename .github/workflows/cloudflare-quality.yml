@@ -70,7 +70,7 @@ jobs:
                     const file='report/'+device+'-'+index+'-'+label+'.png';
                     await p.screenshot({path:file,animations:'disabled'});shots[label]=file;
                     await p.addScriptTag({path:axe});
-                    const a=await p.evaluate(async()=>{const r=await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length}))});
+                    const a=await p.evaluate(async()=>{const r=await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length,targets:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))}))});
                     results.push({device,path,label,status:response.status(),metrics,accessibility:a});
                   }catch(e){results.push({device,path,label,error:String(e).slice(0,300)})}finally{await ctx.close()}
                 }
@@ -95,6 +95,7 @@ jobs:
           } finally {await browser.close();fs.writeFileSync('report/results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results))}
           JS
           node audit.mjs
+          node -e 'const r=require("./report/results.json"); if(r.some(x=>x.error || (x.contactTest && x.expected && x.status!==x.expected) || (x.label==="local" && (x.status!==200 || x.metrics.h1!==1 || x.accessibility.some(a=>a.impact==="critical"))))) process.exit(1)'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
