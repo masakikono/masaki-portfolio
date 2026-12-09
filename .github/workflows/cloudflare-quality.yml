@@ -1,0 +1,105 @@
+name: Local quality and public read-only comparison
+on:
+  push:
+    branches: [migration/cloudflare]
+    paths: ['.github/workflows/cloudflare-quality.yml']
+permissions:
+  contents: read
+jobs:
+  quality:
+    if: github.ref == 'refs/heads/migration/cloudflare'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+      WEB3FORMS_KEY: ''
+      NEXT_PUBLIC_WEB3FORMS_KEY: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx --no-install opennextjs-cloudflare build
+      - name: Install isolated audit tools
+        run: |
+          mkdir -p /tmp/quality
+          cd /tmp/quality
+          npm init -y
+          npm install --save-exact playwright@1.56.1 axe-core@4.11.1 pixelmatch@7.1.0 pngjs@7.0.0
+          npm audit --audit-level=high
+          npx --no-install playwright install --with-deps chromium
+      - name: Read-only comparison and local contact checks
+        run: |
+          npx --no-install wrangler dev --local --ip 127.0.0.1 --port 8787 >/tmp/quality-worker.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 45); do
+            if curl -fs --max-time 3 http://127.0.0.1:8787/ >/dev/null; then break; fi
+            sleep 2
+          done
+          cd /tmp/quality
+          mkdir -p report
+          cat > audit.mjs <<'JS'
+          import {chromium} from 'playwright';
+          import {PNG} from 'pngjs';
+          import pixelmatch from 'pixelmatch';
+          import fs from 'node:fs';
+          import {createRequire} from 'node:module';
+          const require=createRequire(import.meta.url);
+          const axe=require.resolve('axe-core/axe.min.js');
+          const local='http://127.0.0.1:8787', live='https://masaki-portfolio.vercel.app';
+          const results=[];
+          const browser=await chromium.launch();
+          try {
+            for(const [device,viewport] of [['desktop',{width:1440,height:900}],['mobile',{width:390,height:844}]]){
+              for(const [index,path] of ['/','/coffee-tools','/bench','/roast-timer','/brew-advisor','/contact'].entries()){
+                const shots={};
+                for(const [label,origin] of [['live',live],['local',local]]){
+                  const ctx=await browser.newContext({viewport,locale:'en-US',reducedMotion:'reduce',serviceWorkers:'block'});
+                  await ctx.route('**/*',r=>{const u=new URL(r.request().url());return u.origin===origin&&['GET','HEAD'].includes(r.request().method())&&!u.pathname.startsWith('/api/')?r.continue():r.abort()});
+                  const p=await ctx.newPage();
+                  await p.addInitScript(()=>{window.__lcp=0;window.__cls=0;try{new PerformanceObserver(l=>{for(const e of l.getEntries())window.__lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)window.__cls+=e.value}).observe({type:'layout-shift',buffered:true})}catch{}});
+                  try{
+                    const response=await p.goto(origin+path,{waitUntil:'load',timeout:25000});
+                    await p.waitForTimeout(2200);
+                    const metrics=await p.evaluate(()=>{const n=performance.getEntriesByType('navigation')[0];return {ttfb:n.responseStart,load:n.loadEventEnd,lcp:window.__lcp,cls:window.__cls,title:document.title,description:document.querySelector('meta[name=description]')?.content,canonical:document.querySelector('link[rel=canonical]')?.href,lang:document.documentElement.lang,h1:document.querySelectorAll('h1').length,overflow:document.documentElement.scrollWidth>innerWidth+1}});
+                    const file='report/'+device+'-'+index+'-'+label+'.png';
+                    await p.screenshot({path:file,animations:'disabled'});shots[label]=file;
+                    await p.addScriptTag({path:axe});
+                    const a=await p.evaluate(async()=>{const r=await window.axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}});return r.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length}))});
+                    results.push({device,path,label,status:response.status(),metrics,accessibility:a});
+                  }catch(e){results.push({device,path,label,error:String(e).slice(0,300)})}finally{await ctx.close()}
+                }
+                if(shots.live&&shots.local){const a=PNG.sync.read(fs.readFileSync(shots.live)),b=PNG.sync.read(fs.readFileSync(shots.local));const d=new PNG({width:a.width,height:a.height});const n=pixelmatch(a.data,b.data,d.data,a.width,a.height,{threshold:0.1});fs.writeFileSync('report/'+device+'-'+index+'-diff.png',PNG.sync.write(d));results.push({device,path,pixelDifferencePercent:100*n/(a.width*a.height)})}
+              }
+            }
+            for(const path of ['/robots.txt','/sitemap.xml']){const r=await fetch(local+path);results.push({path,status:r.status,body:await r.text()})}
+            // No production POSTs. Only invalid requests to local endpoint; all must be rejected before upstream fetch.
+            const valid={name:'TEST',email:'test@example.invalid',subject:'TEST',message:'TEST'};
+            for(const [name,body] of [['empty',{}],['honeypot',{...valid,botcheck:true}],['invalid email',{...valid,email:'invalid'}],['oversize',{...valid,message:'x'.repeat(5001)}],['malformed','{']]){
+              const r=await fetch(local+'/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:typeof body==='string'?body:JSON.stringify(body)});
+              results.push({contactTest:name,status:r.status,expected:400});
+            }
+            // Mock UI response in browser, never send a real inquiry.
+            const ctx=await browser.newContext({locale:'en-US',serviceWorkers:'block'});
+            await ctx.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin===local&&u.pathname==='/api/contact'&&r.request().method()==='POST')return r.fulfill({status:503,contentType:'application/json',body:'{"success":false}'});return u.origin===local&&r.request().method()==='GET'?r.continue():r.abort()});
+            const p=await ctx.newPage();await p.goto(local+'/contact');
+            for(const [k,v] of Object.entries(valid))await p.locator('[name="'+k+'"]').fill(v);
+            await p.getByRole('button',{name:'Send inquiry'}).click();
+            await p.getByRole('status').filter({hasText:'Unable to send'}).waitFor();
+            results.push({contactTest:'mocked failure UI',status:'pass'});await ctx.close();
+          } finally {await browser.close();fs.writeFileSync('report/results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results))}
+          JS
+          node audit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-report
+          path: /tmp/quality/report
+          retention-days: 3
+      - if: always()
+        run: git diff --exit-code -- package.json package-lock.json
