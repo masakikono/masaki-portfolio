@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
-    const data = await request.json();
+    let data;
+    try { data = await request.json(); } catch { return NextResponse.json({ success: false }, { status: 400 }); }
     if (!data || typeof data !== "object" || data.botcheck) return NextResponse.json({ success: false }, { status: 400 });
     const { name, email, subject, message } = data;
     if (![name, email, subject, message].every(v => typeof v === "string" && v.trim()) || name.length > 100 || email.length > 254 || subject.length > 200 || message.length > 5000 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
