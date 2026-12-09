@@ -1,0 +1,77 @@
+name: Cloudflare local browser verification
+on:
+  push:
+    branches: [migration/cloudflare]
+    paths:
+      - '.github/workflows/cloudflare-browser.yml'
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-browser-local
+  cancel-in-progress: true
+jobs:
+  browser:
+    if: github.ref == 'refs/heads/migration/cloudflare'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx --no-install opennextjs-cloudflare build
+      - name: Install isolated browser test runner
+        run: |
+          mkdir -p /tmp/browser-check
+          cd /tmp/browser-check
+          npm init -y
+          npm install --save-exact playwright@1.56.1
+          npm audit --audit-level=high
+          npx --no-install playwright install --with-deps chromium
+      - name: Browser checks on loopback only
+        run: |
+          mkdir -p /tmp/browser-check/screens
+          npx --no-install wrangler dev --local --ip 127.0.0.1 --port 8787 >/tmp/browser-worker.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 45); do
+            if curl -fs --max-time 3 http://127.0.0.1:8787/ >/dev/null; then break; fi
+            sleep 2
+          done
+          cd /tmp/browser-check
+          cat > check.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch();
+            const failures=[];
+            try {
+              for(const [name,viewport] of [['desktop',{width:1440,height:900}],['mobile',{width:390,height:844}]]){
+                const ctx=await browser.newContext({viewport,locale:'en-US',reducedMotion:'reduce',serviceWorkers:'block'});
+                await ctx.route('**/*',r=>new URL(r.request().url()).origin==='http://127.0.0.1:8787'?r.continue():r.abort());
+                const p=await ctx.newPage();
+                p.on('pageerror',()=>failures.push(name+' JavaScript exception'));
+                const check=async(label,fn)=>{try{await fn();console.log('PASS '+name+' '+label)}catch(e){failures.push(name+' '+label);console.log('FAIL '+name+' '+label)}};
+                const go=async(path)=>{const r=await p.goto('http://127.0.0.1:8787'+path);assert(r.ok());await p.locator('html[lang=en]').waitFor();};
+                const lang=async(jp)=>{if(name==='mobile'){await p.getByRole('button',{name:'Toggle Menu'}).click();await p.getByRole('button',{name:jp?'JAPANESE':'ENGLISH',exact:true}).click()}else await p.getByRole('button',{name:jp?'JP':'EN',exact:true}).click();await p.locator('html[lang='+ (jp?'ja':'en')+']').waitFor()};
+                await check('home and language persistence',async()=>{await go('/');await p.getByText('Explore my work',{exact:true}).waitFor();await lang(true);await p.getByText('実績を見る',{exact:true}).waitFor();await p.reload();await p.getByText('実績を見る',{exact:true}).waitFor();await lang(false);await p.getByText('Explore my work',{exact:true}).waitFor();await p.screenshot({path:'screens/'+name+'-home.png',animations:'disabled'});});
+                await check('tools layout and links',async()=>{await go('/coffee-tools');for(const href of ['/bench','/roast-timer','/brew-advisor'])await p.locator('main a[href="'+href+'"]').waitFor();assert.equal(await p.locator('main a[target="_blank"]').count(),1);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await p.screenshot({path:'screens/'+name+'-tools.png',animations:'disabled'});});
+                await check('EY calculation and persistence',async()=>{await go('/bench');await p.getByPlaceholder('18.0',{exact:true}).fill('20');await p.getByPlaceholder('36.0',{exact:true}).fill('300');await p.getByPlaceholder('9.00',{exact:true}).fill('1.4');await p.getByText('21.00%',{exact:true}).waitFor();await p.reload();await p.getByPlaceholder('18.0',{exact:true}).waitFor();await p.waitForFunction(()=>document.querySelector('input[placeholder="18.0"]').value==='20');await p.getByText('21.00%',{exact:true}).waitFor();});
+                await check('brew suggestions',async()=>{await go('/brew-advisor');await p.locator('#brew-note').fill('thin and sour');await p.locator('#brew-dose').fill('15');await p.locator('#brew-water').fill('240');await p.getByRole('button',{name:'Get suggestions'}).click();await p.locator('section[aria-live] article').first().waitFor();await p.getByRole('button',{name:'Reset',exact:true}).click();await p.getByRole('heading',{name:'Your next-brew ideas'}).waitFor();});
+                await check('roast timer and history',async()=>{await go('/roast-timer');await p.locator('#bean-name').fill('TEST ONLY');await p.getByRole('button',{name:'Start roast'}).click();await p.waitForTimeout(1200);await p.getByRole('button',{name:'First crack'}).click();await p.waitForTimeout(1200);await p.getByRole('button',{name:'Finish roast'}).click();await p.getByRole('heading',{name:'TEST ONLY'}).waitFor();await p.reload();await p.getByRole('heading',{name:'TEST ONLY'}).waitFor();assert(await p.getByRole('button',{name:'Export CSV'}).isEnabled());});
+                await ctx.close();
+              }
+            } finally {await browser.close()}
+            if(failures.length){console.log(JSON.stringify(failures));process.exitCode=1}
+          })().catch(()=>{console.error('Browser harness failed');process.exitCode=1});
+          JS
+          node check.cjs
+      - name: Verify application manifests unchanged
+        if: always()
+        run: git diff --exit-code -- package.json package-lock.json
