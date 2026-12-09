@@ -48,7 +48,7 @@ export default function CoffeeTools() {
               <Link href={tool.href} key={tool.href} target={tool.external ? "_blank" : undefined} rel={tool.external ? "noopener noreferrer" : undefined} className="group flex flex-col rounded-3xl border border-white/10 bg-[#0a1525] p-7 md:p-9 min-h-[310px] hover:border-[#daa520]/50 hover:bg-[#101e31] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#daa520]">
                 <div className="flex justify-between items-start mb-12">
                   <span className="w-14 h-14 rounded-2xl flex items-center justify-center bg-[#daa520]/10 text-[#daa520]"><Icon size={27} strokeWidth={1.5} aria-hidden="true" /></span>
-                  <span className="text-xs font-mono text-neutral-500">{tool.number} / {String(tools.length).padStart(2, "0")}</span>
+                  <span className="text-xs font-mono text-neutral-400">{tool.number} / {String(tools.length).padStart(2, "0")}</span>
                 </div>
                 <p className="text-[10px] tracking-[0.18em] text-[#daa520] mb-3">{tool.subtitle}</p>
                 <h2 className="text-2xl text-white mb-3 font-light">{tool.title}</h2>
