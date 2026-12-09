@@ -1,14 +1,6 @@
 name: Cloudflare migration build check
 on:
-  push:
-    branches: [migration/cloudflare]
-    paths:
-      - '.github/workflows/cloudflare-check.yml'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'wrangler.jsonc'
-      - 'open-next.config.ts'
-      - 'src/**'
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
