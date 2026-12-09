@@ -1,0 +1,85 @@
+name: Cloudflare Terser isolated security trial
+on:
+  push:
+    branches: [migration/cloudflare]
+    paths:
+      - '.github/workflows/cloudflare-terser-trial.yml'
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-terser-trial
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/migration/cloudflare'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve targeted override in disposable runner
+        run: |
+          cp package-lock.json /tmp/original-lock.json
+          npm pkg set overrides.terser=5.51.3
+          npm install --package-lock-only --ignore-scripts
+          node -e 'const a=require("/tmp/original-lock.json").packages,b=require("./package-lock.json").packages; for(const k of new Set([...Object.keys(a),...Object.keys(b)])){if(k && JSON.stringify(a[k])!==JSON.stringify(b[k])){console.log(k);if(!/(^|\/)node_modules\/terser$/.test(k))throw Error("Unexpected lockfile change")}}'
+      - name: Verify exact lockfile
+        run: |
+          sha256sum package.json package-lock.json > /tmp/manifest.sha256
+          npm ci
+          sha256sum -c /tmp/manifest.sha256
+          npm ls next @opennextjs/cloudflare wrangler
+          npm ls terser
+          npm audit --audit-level=moderate
+      - run: npm run build
+      - run: npx --no-install opennextjs-cloudflare build
+      - run: npx --no-install wrangler deploy --dry-run --outdir .wrangler/dry-run
+      - run: sha256sum -c /tmp/manifest.sha256
+      - name: Local Worker smoke test (no deployment)
+        run: |
+          npx --no-install wrangler dev --local --ip 127.0.0.1 --port 8787 > /tmp/worker.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/worker.log' EXIT
+          for i in $(seq 1 45); do
+            if curl --fail --silent --max-time 3 http://127.0.0.1:8787/ > /dev/null; then break; fi
+            sleep 2
+          done
+          for route in / /about /coffee-tools /brew-advisor /roast-timer /robots.txt /sitemap.xml; do
+            curl --fail --silent --show-error --max-time 20 "http://127.0.0.1:8787$route" > /dev/null
+            echo "PASS $route"
+          done
+      - name: Inspect generated assets without printing source or secrets
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, json
+          root = pathlib.Path('.open-next')
+          counts = dict(public_maps=0, public_embedded_sources=0, worker_maps=0, potential_credentials=0)
+          pattern = re.compile(rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|AKIA[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]{30,}|sk_live_[A-Za-z0-9]{16,}')
+          for p in root.rglob('*'):
+              if not p.is_file() or p.suffix not in ('.js','.mjs','.cjs','.map','.json','.html'): continue
+              data = p.read_bytes()
+              public = p.is_relative_to(root/'assets')
+              if p.suffix == '.map':
+                  counts['public_maps' if public else 'worker_maps'] += 1
+              if public and (b'"sourcesContent"' in data or b'sourceMappingURL=data:' in data):
+                  counts['public_embedded_sources'] += 1
+              if pattern.search(data): counts['potential_credentials'] += 1
+          print(json.dumps(counts))
+          if counts['public_maps'] or counts['public_embedded_sources'] or counts['potential_credentials']:
+              raise SystemExit('Review required; no matched content printed')
+          PY
+      - name: Save candidate manifests only
+        uses: actions/upload-artifact@v4
+        with:
+          name: terser-reviewed-manifests
+          path: |
+            package.json
+            package-lock.json
+          retention-days: 3
