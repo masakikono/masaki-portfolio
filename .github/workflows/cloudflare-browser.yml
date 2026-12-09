@@ -12,7 +12,7 @@ concurrency:
 jobs:
   browser:
     if: github.ref == 'refs/heads/migration/cloudflare'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       NEXT_TELEMETRY_DISABLED: '1'
