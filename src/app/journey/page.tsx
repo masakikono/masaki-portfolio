@@ -2,6 +2,7 @@ import React from "react";
 import Journey from "@/components/Journey";
 
 export const metadata = {
+  alternates: { canonical: "/journey" },
   title: "Career Journey",
   description: "Masaki Kono's career across Tokyo, Melbourne, Oslo, and London — from B2B medical device sales to senior barista, roaster, and AI developer.",
 };
