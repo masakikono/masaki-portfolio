@@ -95,7 +95,7 @@ jobs:
           } finally {await browser.close();fs.writeFileSync('report/results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results))}
           JS
           node audit.mjs
-          node -e 'const r=require("./report/results.json"); if(r.some(x=>x.error || (x.contactTest && x.expected && x.status!==x.expected) || (x.label==="local" && (x.status!==200 || x.metrics.h1!==1 || x.accessibility.some(a=>a.impact==="critical"))))) process.exit(1)'
+          node -e 'const r=require("./report/results.json"); if(r.some(x=>x.error || (x.contactTest && x.expected && x.status!==x.expected) || (x.label==="local" && (x.status!==200 || x.metrics.h1!==1 || x.accessibility.some(a=>["critical","serious"].includes(a.impact)))))) process.exit(1)'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
