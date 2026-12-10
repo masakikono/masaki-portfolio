@@ -144,3 +144,5 @@ jobs:
           retention-days: 3
       - if: always()
         run: git diff --exit-code -- package.json package-lock.json
+
+# Final quality regression after canonical metadata changes.
