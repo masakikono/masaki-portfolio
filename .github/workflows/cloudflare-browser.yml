@@ -75,3 +75,5 @@ jobs:
       - name: Verify application manifests unchanged
         if: always()
         run: git diff --exit-code -- package.json package-lock.json
+
+# Final regression after canonical metadata changes.
