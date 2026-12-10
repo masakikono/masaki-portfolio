@@ -93,10 +93,12 @@ jobs:
                     assert.equal(new URL(await p.locator('link[rel=canonical]').getAttribute('href')).pathname,path);
                     if(path!=='/lab')for(const l of ['ja','en'])assert.equal(await p.locator('link[hreflang="'+l+'"]').count(),1,path);
                     assert.equal(await p.locator('a[rel~="sponsored"]').count(),0);
+                    await p.evaluate(()=>document.fonts.ready);
+                    await p.waitForTimeout(700);
                     await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
-                    const violations=await p.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,impact:v.impact})));
+                    const violations=await p.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary}))})));
                     console.log('AXE '+name+' '+path+' '+JSON.stringify(violations));
-                    assert.equal(violations.length,0,path);
+                    if(violations.length)failures.push(name+' accessibility '+path);
                   }
                   await go('/lab/ja');await p.getByRole('link',{name:'English',exact:true}).click();await p.waitForURL('**/lab/en');
                   await p.getByRole('link',{name:'Equipment',exact:true}).click();await p.waitForURL('**/category/equipment');
