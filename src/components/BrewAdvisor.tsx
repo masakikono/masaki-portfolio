@@ -202,7 +202,7 @@ export default function BrewAdvisor() {
               <p className="text-[#daa520] text-[10px] tracking-[0.2em] mb-3">01 / TASTE</p>
               <label htmlFor="brew-note" className="block text-xl mb-3">{say("どんな味でしたか？", "How did it taste?")}</label>
               <textarea id="brew-note" value={note} maxLength={500} rows={4} onChange={e => { setNote(e.target.value); setResult(null); setError(""); }} placeholder={say("例：ちょっと味が軽すぎる。酸味も強い。", "e.g. It tastes a bit thin and sour.")} className="w-full rounded-xl bg-[#050a15] border border-white/15 p-4 text-white placeholder:text-neutral-600 outline-none focus-visible:border-[#daa520] resize-y" />
-              <p className="text-xs text-neutral-500 mt-2">{say("短い一言でも使えます。下のボタンから選ぶだけでもOK。", "A short note works, or simply choose a taste below.")}</p>
+              <p className="text-xs text-neutral-400 mt-2">{say("短い一言でも使えます。下のボタンから選ぶだけでもOK。", "A short note works, or simply choose a taste below.")}</p>
             </div>
             <fieldset>
               <legend className="text-sm text-neutral-300 mb-3">{say("いちばん近い味（任意）", "Closest description (optional)")}</legend>
@@ -211,7 +211,7 @@ export default function BrewAdvisor() {
               )}</div>
             </fieldset>
             <fieldset>
-              <p className="text-[#daa520] text-[10px] tracking-[0.2em] mb-3">02 / FLAVOR PROFILE <span className="text-neutral-500 tracking-normal">{say("（任意）", "(OPTIONAL)")}</span></p>
+              <p className="text-[#daa520] text-[10px] tracking-[0.2em] mb-3">02 / FLAVOR PROFILE <span className="text-neutral-400 tracking-normal">{say("（任意）", "(OPTIONAL)")}</span></p>
               <p className="text-sm text-neutral-400 mb-4">{say("酸味は必ずしも欠点ではありません。甘味・苦味とのバランスを教えてください。", "Acidity is not always a flaw. Tell us how it balances with sweetness and bitterness.")}</p>
               <div className="grid sm:grid-cols-3 gap-3">
                 {(["acidity", "sweetness", "bitterness"] as const).map(key => {
@@ -233,7 +233,7 @@ export default function BrewAdvisor() {
               </div>
             </fieldset>
             <div>
-              <p className="text-[#daa520] text-[10px] tracking-[0.2em] mb-3">03 / RECIPE <span className="text-neutral-500 tracking-normal">{say("（任意）", "(OPTIONAL)")}</span></p>
+              <p className="text-[#daa520] text-[10px] tracking-[0.2em] mb-3">03 / RECIPE <span className="text-neutral-400 tracking-normal">{say("（任意）", "(OPTIONAL)")}</span></p>
               <p className="text-sm text-neutral-400 mb-4">{say("粉量と湯量を入れると、次回の調整量も表示します。", "Add dose and water to see a tailored next-brew adjustment.")}</p>
               <div className="grid grid-cols-2 gap-3">
                 <div><label htmlFor="brew-dose" className="block text-sm mb-2">{say("粉量", "Coffee dose")} (g)</label><input id="brew-dose" type="number" min="0.1" max="200" step="any" inputMode="decimal" value={dose} onChange={e => { setDose(e.target.value); setResult(null); }} placeholder="15" className="w-full rounded-xl bg-[#050a15] border border-white/15 px-4 py-3 text-white placeholder:text-neutral-600 outline-none focus-visible:border-[#daa520]" /></div>
@@ -248,7 +248,7 @@ export default function BrewAdvisor() {
                   <option value="medium">{say("中挽き", "Medium")}</option>
                   <option value="coarse">{say("粗挽き", "Coarse")}</option>
                 </select>
-                <p className="text-xs text-neutral-500 mt-2">{say("器具ごとに粒度が違うため、今使っているミルでの目安です。", "Use a relative description for your grinder; settings vary between grinders.")}</p>
+                <p className="text-xs text-neutral-400 mt-2">{say("器具ごとに粒度が違うため、今使っているミルでの目安です。", "Use a relative description for your grinder; settings vary between grinders.")}</p>
               </div>
             </div>
             {error && <p role="alert" className="text-sm text-amber-300">{error}</p>}
@@ -270,7 +270,7 @@ export default function BrewAdvisor() {
             </> : <div className="flex min-h-[300px] flex-col items-start justify-center text-neutral-400"><Sparkles size={30} strokeWidth={1} className="text-[#daa520] mb-6" /><h2 className="text-xl text-white mb-3">{say("次の一杯のヒント", "Your next-brew ideas")}</h2><p className="leading-relaxed text-sm max-w-xs">{say("味の感想を入力するか、近い味を選んで「改善案を見る」を押してください。", "Describe the cup or select a taste, then tap Get suggestions.")}</p></div>}
           </section>
         </div>
-        <p className="text-xs text-neutral-500 mt-8 max-w-3xl leading-relaxed">{say("味の表現から一般的な抽出調整を選ぶ簡易ツールです。AIによる味の測定や原因の確定は行いません。入力した内容は送信・保存しません。", "This simple guide maps taste descriptions to common brewing adjustments. It does not measure flavor or diagnose a cause. Your inputs are not sent or saved.")}{" "}<a href="https://sca.coffee/sca-news/25/issue-13/towards-a-new-brewing-chart-xpj8t" target="_blank" rel="noopener noreferrer" className="underline decoration-[#daa520] hover:text-white">{say("抽出の考え方（SCA）", "Brewing concepts (SCA)")}</a></p>
+        <p className="text-xs text-neutral-400 mt-8 max-w-3xl leading-relaxed">{say("味の表現から一般的な抽出調整を選ぶ簡易ツールです。AIによる味の測定や原因の確定は行いません。入力した内容は送信・保存しません。", "This simple guide maps taste descriptions to common brewing adjustments. It does not measure flavor or diagnose a cause. Your inputs are not sent or saved.")}{" "}<a href="https://sca.coffee/sca-news/25/issue-13/towards-a-new-brewing-chart-xpj8t" target="_blank" rel="noopener noreferrer" className="underline decoration-[#daa520] hover:text-white">{say("抽出の考え方（SCA）", "Brewing concepts (SCA)")}</a></p>
       </div>
     </main>
   );
