@@ -1,9 +1,10 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import type {Metadata} from "next";
-import {locales,categories,labels,published,affiliateUrl,type Locale,type Category} from "@/lib/lab";
+import {locales,categories,labels,published,affiliateUrl,type Locale,type Category,type Article} from "@/lib/lab";
 type Props={params:Promise<{locale:string;parts?:string[]}>};
-function resolve(locale:string,parts:string[]=[]){
+type Resolved = {l:Locale;kind:string;category?:Category;article?:Article};
+function resolve(locale:string,parts:string[]=[]):Resolved{
  if(!locales.includes(locale as Locale)) notFound();
  const l=locale as Locale;
  const [first,second]=parts;
