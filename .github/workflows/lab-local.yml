@@ -55,7 +55,7 @@ jobs:
           const a={slug:'fixture-article',category:'equipment',approved:true,translations:{ja:t,en:t},productIds:['fixture-product','blocked-product'],author:'Test author',toolPaths:['/bench']};
           const b={...a,slug:'fixture-related',translations:{ja:{...t,title:'LAB TEST RELATED'}},productIds:[]};
           const draft={...a,slug:'unapproved-test',approved:false};
-          fs.appendFileSync(path,'\narticles.push(...'+JSON.stringify([a,b,draft])+');\nproducts.push(...'+JSON.stringify([{id:'fixture-product',name:'Test product',approved:true,affiliateUrl:'https://example.invalid/product'},{id:'blocked-product',name:'Blocked product',approved:false,affiliateUrl:'https://example.invalid/blocked'}])+');\n');
+          fs.appendFileSync(path,'\narticles.push(...'+JSON.stringify([a,b,draft])+' satisfies Article[]);\nproducts.push(...'+JSON.stringify([{id:'fixture-product',name:'Test product',approved:true,affiliateUrl:'https://example.invalid/product'},{id:'blocked-product',name:'Blocked product',approved:false,affiliateUrl:'https://example.invalid/blocked'}])+');\n');
           JS
       - run: npx --no-install opennextjs-cloudflare build
       - run: npx --no-install wrangler deploy --dry-run
