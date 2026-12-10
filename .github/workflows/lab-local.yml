@@ -26,8 +26,6 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm audit --audit-level=high
-      - run: npx --no-install opennextjs-cloudflare build
-      - run: npx --no-install wrangler deploy --dry-run
       - name: Test article and affiliate approval with in-memory fixtures
         run: |
           node --experimental-strip-types --input-type=module <<'JS'
@@ -38,7 +36,7 @@ jobs:
           articles.push({slug:'test',category:'equipment',approved:false,translations:{ja:t},productIds:[]});
           assert.equal(published('ja').length,0);
           articles[0].approved=true;
-          assert.equal(published('ja').length,1);assert.equal(published('en').length,0);
+          assert.equal(published('ja').length,1);assert.equal(labSitemapPaths().length,0);assert.equal(labSitemapPaths(true).length,1);assert.equal(published('en').length,0);
           products.push({id:'test',name:'TEST',approved:false,affiliateUrl:'https://example.invalid'});
           assert.equal(affiliateUrl('test'),null);
           products[0].approved=true;assert.equal(affiliateUrl('test'),'https://example.invalid/');
@@ -57,6 +55,19 @@ jobs:
           TS
           npx --no-install opennextjs-cloudflare build
           npx --no-install wrangler deploy --dry-run
+      - name: Generate disposable article fixtures
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const path='src/lib/lab.ts';
+          const t={title:'LAB TEST ARTICLE',description:'Synthetic test only',paragraphs:['Synthetic body'],publishedAt:'2026-01-01',updatedAt:'2026-01-02',pros:['Test pro'],cons:['Test con'],sources:[{label:'Test source',url:'https://example.invalid/source'}]};
+          const a={slug:'fixture-article',category:'equipment',approved:true,translations:{ja:t,en:t},productIds:['fixture-product','blocked-product'],author:'Test author',toolPaths:['/bench']};
+          const b={...a,slug:'fixture-related',translations:{ja:{...t,title:'LAB TEST RELATED'}},productIds:[]};
+          const draft={...a,slug:'unapproved-test',approved:false};
+          fs.appendFileSync(path,'\narticles.push(...'+JSON.stringify([a,b,draft])+');\nproducts.push(...'+JSON.stringify([{id:'fixture-product',name:'Test product',approved:true,affiliateUrl:'https://example.invalid/product'},{id:'blocked-product',name:'Blocked product',approved:false,affiliateUrl:'https://example.invalid/blocked'}])+');\n');
+          JS
+      - run: npx --no-install opennextjs-cloudflare build
+      - run: npx --no-install wrangler deploy --dry-run
       - name: Install isolated browser test runner
         run: |
           mkdir -p /tmp/browser-check
@@ -128,6 +139,35 @@ jobs:
                   }
                   console.log('PASS '+name+' fixture article and header');
                 });
+                await check('LAB article fixtures and header',async()=>{
+                  await go('/');
+                  if(name==='mobile')await p.getByRole('button',{name:'Toggle Menu'}).click();
+                  await p.locator('header a[href="/lab"]:visible').click();
+                  await p.waitForURL('**/lab');
+                  for(const l of ['ja','en']){
+                    await go('/lab/'+l);
+                    await p.getByRole('link',{name:/LAB TEST ARTICLE/}).click();
+                    await p.waitForURL('**/fixture-article');
+                    await p.getByRole('heading',{name:'LAB TEST ARTICLE'}).waitFor();
+                    assert.equal(await p.locator('article a[rel~="sponsored"]').count(),1);
+                    assert.equal(await p.locator('article a[rel~="sponsored"]').getAttribute('href'),'https://example.invalid/product');
+                    assert.equal(await p.locator('article a[href="/bench"]').count(),1);
+                    assert.equal(await p.locator('article a[href*="fixture-related"]').count(),l==='ja'?1:0);
+                    assert.match(await p.locator('meta[name=robots]').getAttribute('content'),/noindex/);
+                    const canonical=await p.locator('link[rel=canonical]').getAttribute('href');
+                    assert.equal(new URL(canonical).pathname,'/lab/'+l+'/fixture-article');
+                    const schema=JSON.parse(await p.locator('article script[type="application/ld+json"]').textContent());
+                    assert.equal(schema[0]['@type'],'Article');assert.equal(schema[0].mainEntityOfPage,canonical);assert.equal(schema[0].inLanguage,l);
+                    assert.equal(schema[1]['@type'],'BreadcrumbList');assert.equal(schema[1].itemListElement[2].item,canonical);
+                    assert.equal(await p.locator('link[hreflang="ja"]').count(),1);assert.equal(await p.locator('link[hreflang="en"]').count(),1);
+                    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+                    await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(700);
+                    await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+                    const v=await p.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));
+                    console.log('ARTICLE AXE '+name+' '+l+' '+JSON.stringify(v));assert.equal(v.length,0);
+                  }
+                  const missing=await p.goto('http://127.0.0.1:8787/lab/en/fixture-related');assert.equal(missing.status(),404);
+                });
                 await ctx.close();
               }
             } finally {await browser.close()}
@@ -135,6 +175,9 @@ jobs:
           })().catch(()=>{console.error('Browser harness failed');process.exitCode=1});
           JS
           node check.cjs
+      - name: Remove disposable fixture source
+        if: always()
+        run: git restore -- src/lib/lab.ts
       - name: Verify application manifests unchanged
         if: always()
         run: git diff --exit-code -- package.json package-lock.json src/lib/lab.ts
