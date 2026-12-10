@@ -1,6 +1,7 @@
 import Contact from "@/components/Contact";
 
 export const metadata = {
+  alternates: { canonical: "/contact" },
   title: "Contact",
   description: "Book a 15-minute discovery call or reach out to Masaki Kono for coffee consulting, photography, and development projects.",
 };
