@@ -69,7 +69,7 @@ const Contact = () => {
 
         {/* Divider */}
         <div className="w-full h-px bg-white/10 mb-10 relative flex justify-center">
-          <span className="absolute top-1/2 transform -translate-y-1/2 bg-[#0a1525] px-4 text-[10px] tracking-widest text-neutral-500 uppercase">
+          <span className="absolute top-1/2 transform -translate-y-1/2 bg-[#0a1525] px-4 text-[10px] tracking-widest text-neutral-400 uppercase">
             Or Contact Via
           </span>
         </div>
