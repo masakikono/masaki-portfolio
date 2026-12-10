@@ -8,7 +8,7 @@ export async function POST(request: Request) {
   try {
     // Origin is a browser-side CSRF safeguard, not bot authentication.
     const origin = request.headers.get("origin");
-    if (origin !== new URL(request.url).origin) return fail(403);
+    if (origin !== (process.env.CONTACT_ALLOWED_ORIGIN || "https://masaki-portfolio.vercel.app")) return fail(403);
     if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return fail(415);
     const length = request.headers.get("content-length");
     if (length !== null && (!/^\d+$/.test(length) || Number(length) > MAX_BODY_BYTES)) return fail(413);
