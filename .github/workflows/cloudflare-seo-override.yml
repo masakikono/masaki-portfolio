@@ -47,7 +47,7 @@ jobs:
             const path=new URL(url).pathname, html=await read(path);
             const links=[...html.matchAll(/<link\b[^>]*>/g)].map(m=>m[0]).filter(s=>/rel="canonical"/.test(s));
             if(!links.length)missing.push(path);
-            else {assert.equal(links.length,1,path);assert.ok(links[0].includes('href="'+origin+path+'"'),path);}
+            else {assert.equal(links.length,1,path);const href=links[0].match(/href="([^"]+)"/)?.[1];assert.ok(href,path);assert.equal(new URL(href).href,new URL(path,origin).href,path+' canonical');}
             const scripts=[...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(m=>JSON.parse(m[1]));
             assert.ok(scripts.some(s=>s['@type']==='Person'&&s.url===origin),path+' JSON-LD');
             console.log('PASS JSON-LD '+path+'; canonical '+(links.length?'matches':'missing'));
