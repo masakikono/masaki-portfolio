@@ -1,3 +1,4 @@
+import { SITE_URL } from "@/lib/site-url";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -18,7 +19,7 @@ const geistMono = Geist_Mono({
 
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://masaki-portfolio.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Masaki Kono | Coffee Professional | Business & Technology",
     template: "%s | Masaki Kono",
@@ -30,7 +31,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Masaki Kono",
-  url: "https://masaki-portfolio.vercel.app",
+  url: SITE_URL,
   jobTitle: "Coffee Professional | Business & Technology",
   workLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressCountry: "JP" } },
   sameAs: [
