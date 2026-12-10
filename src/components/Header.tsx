@@ -15,6 +15,7 @@ const Header = () => {
     { label: t.nav.portfolio, href: "/portfolio" },
     { label: t.nav.products as string, href: "/products" },
     { label: t.nav.insights as string, href: "/insights" },
+    { label: "LAB", href: "/lab" },
     { label: t.nav.contact, href: "/contact" },
   ];
 
@@ -38,7 +39,7 @@ const Header = () => {
         </div>
         
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center space-x-8 text-sm font-medium tracking-wide">
+        <nav className="hidden lg:flex items-center space-x-4 xl:space-x-8 text-sm font-medium tracking-wide">
           {navItems.map((item) => (
             <Link key={item.label} href={item.href} className="text-muted hover:text-foreground transition-colors duration-300">
               {item.label}
@@ -64,7 +65,7 @@ const Header = () => {
 
         {/* Mobile Menu Toggle */}
         <button 
-          className="md:hidden text-foreground p-2 z-50 relative"
+          className="lg:hidden text-foreground p-2 z-50 relative"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           aria-label="Toggle Menu"
         >
@@ -81,8 +82,8 @@ const Header = () => {
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
         <div className="fixed inset-0 bg-background z-40 h-screen w-full">
-          <div className="flex flex-col h-full px-12 pt-32 pb-16">
-            <nav className="flex flex-col items-start space-y-8 text-xl sm:text-2xl tracking-widest uppercase">
+          <div className="flex flex-col h-full overflow-y-auto px-8 pt-24 pb-8">
+            <nav className="flex flex-col items-start space-y-4 text-xl sm:text-2xl tracking-widest uppercase">
               {navItems.map((item, idx) => (
                 <Link 
                   key={item.label} 
