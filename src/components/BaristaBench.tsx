@@ -235,13 +235,14 @@ const BaristaBench = () => {
                 {/* Dose Input */}
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
-                    <label className="text-[10px] font-bold tracking-widest text-white/40 uppercase">Dose (Coffee)</label>
+                    <label className="text-[10px] font-bold tracking-widest text-white/60 uppercase">Dose (Coffee)</label>
                     <span className="text-sm text-white font-light">{dose.toFixed(1)}g</span>
                   </div>
                   <input 
                     type="range" 
                     min="5" 
-                    max="100" 
+                    max="100"
+                    aria-label="Coffee dose slider (g)" 
                     step="0.1"
                     value={dose}
                     onChange={(e) => onSliderChange("dose", parseFloat(e.target.value))}
@@ -267,13 +268,14 @@ const BaristaBench = () => {
                 {/* Yield Input */}
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
-                    <label className="text-[10px] font-bold tracking-widest text-white/40 uppercase">Yield (Beverage)</label>
+                    <label className="text-[10px] font-bold tracking-widest text-white/60 uppercase">Yield (Beverage)</label>
                     <span className="text-sm text-white font-light">{yield_amount.toFixed(1)}g</span>
                   </div>
                   <input 
                     type="range" 
                     min="5" 
-                    max="1000" 
+                    max="1000"
+                    aria-label="Beverage weight slider (g)" 
                     step="1"
                     value={yield_amount}
                     onChange={(e) => onSliderChange("yield", parseFloat(e.target.value))}
@@ -299,13 +301,14 @@ const BaristaBench = () => {
                 {/* TDS Input */}
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
-                    <label className="text-[10px] font-bold tracking-widest text-white/40 uppercase">TDS (Solids)</label>
+                    <label className="text-[10px] font-bold tracking-widest text-white/60 uppercase">TDS (Solids)</label>
                     <span className="text-sm text-white font-light">{tds.toFixed(2)}%</span>
                   </div>
                   <input 
                     type="range" 
                     min="0.1" 
-                    max="25" 
+                    max="25"
+                    aria-label="TDS slider (%)" 
                     step="0.01"
                     value={tds}
                     onChange={(e) => onSliderChange("tds", parseFloat(e.target.value))}
