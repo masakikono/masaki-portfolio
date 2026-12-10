@@ -81,8 +81,18 @@ jobs:
             // No production POSTs. Only invalid requests to local endpoint; all must be rejected before upstream fetch.
             const valid={name:'TEST',email:'test@example.invalid',subject:'TEST',message:'TEST'};
             for(const [name,body] of [['empty',{}],['honeypot',{...valid,botcheck:true}],['invalid email',{...valid,email:'invalid'}],['oversize',{...valid,message:'x'.repeat(5001)}],['malformed','{']]){
-              const r=await fetch(local+'/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:typeof body==='string'?body:JSON.stringify(body)});
+              const r=await fetch(local+'/api/contact',{method:'POST',headers:{'Content-Type':'application/json',Origin:local},body:typeof body==='string'?body:JSON.stringify(body)});
               results.push({contactTest:name,status:r.status,expected:400});
+            }
+            for(const [name,headers,body,expected] of [
+              ['missing origin',{'Content-Type':'application/json'},JSON.stringify(valid),403],
+              ['foreign origin',{'Content-Type':'application/json',Origin:'https://example.invalid'},JSON.stringify(valid),403],
+              ['wrong content type',{'Content-Type':'text/plain',Origin:local},JSON.stringify(valid),415],
+              ['body limit',{'Content-Type':'application/json',Origin:local},'x'.repeat(32769),413],
+              ['missing private key',{'Content-Type':'application/json',Origin:local},JSON.stringify(valid),503]
+            ]){
+              const r=await fetch(local+'/api/contact',{method:'POST',headers,body});
+              results.push({contactTest:name,status:r.status,expected});
             }
             // Mock UI response in browser, never send a real inquiry.
             const ctx=await browser.newContext({locale:'en-US',serviceWorkers:'block'});
