@@ -47,7 +47,7 @@ const Header = () => {
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center space-x-2 text-xs font-semibold z-50 relative">
+        <div className="hidden lg:flex items-center space-x-2 text-xs font-semibold z-50 relative">
           <button 
             onClick={() => setLang("ja")}
             className={`transition-colors ${lang === "ja" ? "text-foreground" : "text-muted hover:text-foreground"}`}
@@ -68,6 +68,7 @@ const Header = () => {
           className="lg:hidden text-foreground p-2 z-50 relative"
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           aria-label="Toggle Menu"
+          aria-expanded={isMobileMenuOpen}
         >
           <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
             {isMobileMenuOpen ? (
