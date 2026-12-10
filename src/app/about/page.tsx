@@ -1,3 +1,5 @@
+export const metadata = { alternates: { canonical: "/about" } };
+
 import About from "@/components/About";
 
 export default function AboutPage() {
