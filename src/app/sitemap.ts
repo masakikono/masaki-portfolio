@@ -1,6 +1,7 @@
+import { SITE_URL } from "@/lib/site-url";
 import type { MetadataRoute } from "next";
 
-const BASE_URL = "https://masaki-portfolio.vercel.app";
+const BASE_URL = SITE_URL;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = ["", "/journey", "/coffee-tools", "/bench", "/roast-timer", "/brew-advisor", "/portfolio", "/products", "/insights", "/contact"];
