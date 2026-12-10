@@ -8,7 +8,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 15
     env:
       SITE_URL: https://portfolio.example.invalid
       NEXT_TELEMETRY_DISABLED: '1'
@@ -43,7 +43,7 @@ jobs:
           assert.ok(urls.every(u=>new URL(u).origin===origin));
           console.log('PASS robots and all 10 sitemap URLs');
           const missing=[];
-          for(const url of urls){
+          for(const url of [...urls, origin+'/about']){
             const path=new URL(url).pathname, html=await read(path);
             const links=[...html.matchAll(/<link\b[^>]*>/g)].map(m=>m[0]).filter(s=>/rel="canonical"/.test(s));
             if(!links.length)missing.push(path);
