@@ -24,6 +24,16 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npx --no-install opennextjs-cloudflare build
+      - name: Verify SEO origin configuration
+        run: |
+          node --experimental-strip-types --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {resolveSiteUrl} from './src/lib/site-url.ts';
+          assert.equal(resolveSiteUrl(''),'https://masaki-portfolio.vercel.app');
+          assert.equal(resolveSiteUrl('https://example.invalid/'),'https://example.invalid');
+          for(const bad of ['http://example.invalid','https://example.invalid/path','https://user:pass@example.invalid','https://example.invalid/?x=1','https://example.invalid/#x']) assert.throws(()=>resolveSiteUrl(bad));
+          console.log('PASS SEO origin default, override and invalid values');
+          JS
       - name: Mock contact upstream without network
         run: |
           node --experimental-strip-types --input-type=module <<'JS'
@@ -97,7 +107,7 @@ jobs:
                 if(shots.live&&shots.local){const a=PNG.sync.read(fs.readFileSync(shots.live)),b=PNG.sync.read(fs.readFileSync(shots.local));const d=new PNG({width:a.width,height:a.height});const n=pixelmatch(a.data,b.data,d.data,a.width,a.height,{threshold:0.1});fs.writeFileSync('report/'+device+'-'+index+'-diff.png',PNG.sync.write(d));results.push({device,path,pixelDifferencePercent:100*n/(a.width*a.height)})}
               }
             }
-            for(const path of ['/robots.txt','/sitemap.xml']){const r=await fetch(local+path);results.push({path,status:r.status,body:await r.text()})}
+            for(const path of ['/robots.txt','/sitemap.xml']){const r=await fetch(local+path);const body=await r.text();if(r.status!==200||!body.includes(live)||!body.includes(path==='/robots.txt'?'/sitemap.xml':'/brew-advisor'))throw new Error('SEO output mismatch '+path);results.push({path,status:r.status,body})}
             // No production POSTs. Only invalid requests to local endpoint; all must be rejected before upstream fetch.
             const valid={name:'TEST',email:'test@example.invalid',subject:'TEST',message:'TEST'};
             for(const [name,body] of [['empty',{}],['honeypot',{...valid,botcheck:true}],['invalid email',{...valid,email:'invalid'}],['oversize',{...valid,message:'x'.repeat(5001)}],['malformed','{']]){
