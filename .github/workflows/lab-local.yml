@@ -44,17 +44,8 @@ jobs:
           assert.equal(labSitemapPaths().length,0);assert.equal(labSitemapPaths(true).length,1);
           console.log('PASS in-memory article and affiliate approval');
           JS
-      - name: Build disposable fixture version
-        run: |
-          cp src/lib/lab.ts /tmp/lab-original.ts
-          trap 'cp /tmp/lab-original.ts src/lib/lab.ts' EXIT
-          cat >> src/lib/lab.ts <<'TS'
-          const fixture = {title:"TEST ONLY article",description:"Synthetic fixture",paragraphs:["Synthetic content"],publishedAt:"2026-01-01",updatedAt:"2026-01-02",pros:["Test pro"],cons:["Test con"]};
-          articles.push({slug:"fixture-only",category:"equipment",approved:true,translations:{ja:fixture,en:fixture},productIds:["fixture-product"],toolPaths:["/bench"]},{slug:"fixture-related",category:"equipment",approved:true,translations:{ja:{...fixture,title:"TEST ONLY related"}},productIds:[]},{slug:"unapproved-test",category:"equipment",approved:false,translations:{ja:fixture},productIds:[]});
-          products.push({id:"fixture-product",name:"TEST ONLY product",approved:true,affiliateUrl:"https://example.invalid/"});
-          TS
-          npx --no-install opennextjs-cloudflare build
-          npx --no-install wrangler deploy --dry-run
+      - name: Build clean application before fixture injection
+        run: npx --no-install opennextjs-cloudflare build
       - name: Generate disposable article fixtures
         run: |
           node --input-type=module <<'JS'
