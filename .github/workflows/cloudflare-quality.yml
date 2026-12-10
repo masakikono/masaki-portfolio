@@ -24,6 +24,26 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npx --no-install opennextjs-cloudflare build
+      - name: Mock contact upstream without network
+        run: |
+          node --experimental-strip-types --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import ts from 'typescript';
+          const source=fs.readFileSync('src/app/api/contact/route.ts','utf8').replace('import { NextResponse } from "next/server";','const NextResponse = {json: (data, init) => Response.json(data, init)};');
+          const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+          const {POST}=await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
+          process.env.CONTACT_ALLOWED_ORIGIN='https://example.invalid';
+          process.env.WEB3FORMS_KEY='synthetic-only';
+          const req=()=>new Request('https://internal.invalid/api/contact',{method:'POST',headers:{Origin:'https://example.invalid','Content-Type':'application/json'},body:JSON.stringify({name:'TEST',email:'test@example.invalid',subject:'TEST',message:'TEST'})});
+          globalThis.fetch=async (url,opts)=>{assert.equal(url,'https://api.web3forms.com/submit');assert.equal(JSON.parse(opts.body).access_key,'synthetic-only');assert.equal(opts.redirect,'error');return Response.json({success:true})};
+          let r=await POST(req());assert.equal(r.status,200);assert.deepEqual(await r.json(),{success:true});
+          globalThis.fetch=async()=>Response.json({success:false},{status:400});
+          r=await POST(req());assert.equal(r.status,502);
+          globalThis.fetch=async(url,opts)=>new Promise((resolve,reject)=>opts.signal.addEventListener('abort',()=>reject(new Error('mock abort')),{once:true}));
+          const start=Date.now();r=await POST(req());assert.equal(r.status,504);assert.ok(Date.now()-start>=7500);
+          console.log('PASS mock success, upstream rejection, actual abort timer');
+          JS
       - name: Install isolated audit tools
         run: |
           mkdir -p /tmp/quality
@@ -34,7 +54,7 @@ jobs:
           npx --no-install playwright install --with-deps chromium
       - name: Read-only comparison and local contact checks
         run: |
-          npx --no-install wrangler dev --local --ip 127.0.0.1 --port 8787 >/tmp/quality-worker.log 2>&1 &
+          npx --no-install wrangler dev --local --ip 127.0.0.1 --port 8787 --var CONTACT_ALLOWED_ORIGIN:http://127.0.0.1:8787 >/tmp/quality-worker.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 45); do
