@@ -118,17 +118,6 @@ jobs:
                   await p.getByRole('link',{name:'Equipment',exact:true}).click();await p.waitForURL('**/category/equipment');
                   for(const path of ['/lab/fr','/lab/ja/unapproved-test','/lab/en/category/invalid']){const r=await p.goto('http://127.0.0.1:8787'+path);assert.equal(r.status(),404,path)}
                   const sitemap=await (await ctx.request.get('http://127.0.0.1:8787/sitemap.xml')).text();assert(!sitemap.includes('/lab'));
-                  await go('/');if(name==='mobile')await p.getByRole('button',{name:'Toggle Menu'}).click();await p.locator('header').getByRole('link',{name:'LAB',exact:true}).click();await p.waitForURL('**/lab');
-                  for(const l of ['ja','en']){
-                    await go('/lab/'+l);await p.getByRole('link',{name:/TEST ONLY article/}).click();await p.waitForURL('**/fixture-only');
-                    assert.equal(await p.locator('article a[rel~="sponsored"]').getAttribute('href'),'https://example.invalid/');
-                    assert.equal(await p.locator('article a[href="/bench"]').count(),1);
-                    assert.equal(await p.locator('article a[href="/lab/'+l+'/fixture-related"]').count(),l==='ja'?1:0);
-                    const schema=await p.locator('article script[type="application/ld+json"]').textContent();const data=JSON.parse(schema);assert.equal(data[0]['@type'],'Article');assert.equal(data[1]['@type'],'BreadcrumbList');assert.equal(new URL(data[0].mainEntityOfPage).pathname,'/lab/'+l+'/fixture-only');
-                    assert.match(await p.locator('meta[name=robots]').getAttribute('content'),/noindex/);
-                    await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(700);await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')});const v=await p.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));console.log('AXE fixture '+name+' '+l+' '+JSON.stringify(v));assert.equal(v.length,0);
-                  }
-                  console.log('PASS '+name+' fixture article and header');
                 });
                 await check('LAB article fixtures and header',async()=>{
                   await go('/');
@@ -141,6 +130,7 @@ jobs:
                     await p.waitForURL('**/fixture-article');
                     await p.getByRole('heading',{name:'LAB TEST ARTICLE'}).waitFor();
                     assert.equal(await p.locator('article a[rel~="sponsored"]').count(),1);
+                    assert.match(await p.locator('article aside').innerText(),l==='ja'?/広告：購入により報酬/:/Advertising: we may earn a commission/);
                     assert.equal(await p.locator('article a[rel~="sponsored"]').getAttribute('href'),'https://example.invalid/product');
                     assert.equal(await p.locator('article a[href="/bench"]').count(),1);
                     assert.equal(await p.locator('article a[href*="fixture-related"]').count(),l==='ja'?1:0);
