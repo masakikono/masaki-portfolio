@@ -32,7 +32,7 @@ jobs:
         run: |
           node --experimental-strip-types --input-type=module <<'JS'
           import assert from 'node:assert/strict';
-          import {articles,products,published,affiliateUrl} from './src/lib/lab.ts';
+          import {articles,products,published,affiliateUrl,labSitemapPaths} from './src/lib/lab.ts';
           assert.equal(articles.length,0);assert.equal(products.length,0);
           const t={title:'TEST',description:'TEST',paragraphs:['TEST'],publishedAt:'2026-01-01'};
           articles.push({slug:'test',category:'equipment',approved:false,translations:{ja:t},productIds:[]});
@@ -43,8 +43,20 @@ jobs:
           assert.equal(affiliateUrl('test'),null);
           products[0].approved=true;assert.equal(affiliateUrl('test'),'https://example.invalid/');
           for(const u of ['http://example.invalid','javascript:alert(1)','https://user:pass@example.invalid','bad']){products[0].affiliateUrl=u;assert.equal(affiliateUrl('test'),null)}
+          assert.equal(labSitemapPaths().length,0);assert.equal(labSitemapPaths(true).length,1);
           console.log('PASS in-memory article and affiliate approval');
           JS
+      - name: Build disposable fixture version
+        run: |
+          cp src/lib/lab.ts /tmp/lab-original.ts
+          trap 'cp /tmp/lab-original.ts src/lib/lab.ts' EXIT
+          cat >> src/lib/lab.ts <<'TS'
+          const fixture = {title:"TEST ONLY article",description:"Synthetic fixture",paragraphs:["Synthetic content"],publishedAt:"2026-01-01",updatedAt:"2026-01-02",pros:["Test pro"],cons:["Test con"]};
+          articles.push({slug:"fixture-only",category:"equipment",approved:true,translations:{ja:fixture,en:fixture},productIds:["fixture-product"],toolPaths:["/bench"]},{slug:"fixture-related",category:"equipment",approved:true,translations:{ja:{...fixture,title:"TEST ONLY related"}},productIds:[]},{slug:"unapproved-test",category:"equipment",approved:false,translations:{ja:fixture},productIds:[]});
+          products.push({id:"fixture-product",name:"TEST ONLY product",approved:true,affiliateUrl:"https://example.invalid/"});
+          TS
+          npx --no-install opennextjs-cloudflare build
+          npx --no-install wrangler deploy --dry-run
       - name: Install isolated browser test runner
         run: |
           mkdir -p /tmp/browser-check
@@ -104,6 +116,17 @@ jobs:
                   await p.getByRole('link',{name:'Equipment',exact:true}).click();await p.waitForURL('**/category/equipment');
                   for(const path of ['/lab/fr','/lab/ja/unapproved-test','/lab/en/category/invalid']){const r=await p.goto('http://127.0.0.1:8787'+path);assert.equal(r.status(),404,path)}
                   const sitemap=await (await ctx.request.get('http://127.0.0.1:8787/sitemap.xml')).text();assert(!sitemap.includes('/lab'));
+                  await go('/');if(name==='mobile')await p.getByRole('button',{name:'Toggle Menu'}).click();await p.locator('header').getByRole('link',{name:'LAB',exact:true}).click();await p.waitForURL('**/lab');
+                  for(const l of ['ja','en']){
+                    await go('/lab/'+l);await p.getByRole('link',{name:/TEST ONLY article/}).click();await p.waitForURL('**/fixture-only');
+                    assert.equal(await p.locator('article a[rel~="sponsored"]').getAttribute('href'),'https://example.invalid/');
+                    assert.equal(await p.locator('article a[href="/bench"]').count(),1);
+                    assert.equal(await p.locator('article a[href="/lab/'+l+'/fixture-related"]').count(),l==='ja'?1:0);
+                    const schema=await p.locator('article script[type="application/ld+json"]').textContent();const data=JSON.parse(schema);assert.equal(data[0]['@type'],'Article');assert.equal(data[1]['@type'],'BreadcrumbList');assert.equal(new URL(data[0].mainEntityOfPage).pathname,'/lab/'+l+'/fixture-only');
+                    assert.match(await p.locator('meta[name=robots]').getAttribute('content'),/noindex/);
+                    await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(700);await p.addScriptTag({path:require.resolve('axe-core/axe.min.js')});const v=await p.evaluate(async()=> (await axe.run({runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)})));console.log('AXE fixture '+name+' '+l+' '+JSON.stringify(v));assert.equal(v.length,0);
+                  }
+                  console.log('PASS '+name+' fixture article and header');
                 });
                 await ctx.close();
               }
@@ -114,6 +137,6 @@ jobs:
           node check.cjs
       - name: Verify application manifests unchanged
         if: always()
-        run: git diff --exit-code -- package.json package-lock.json
+        run: git diff --exit-code -- package.json package-lock.json src/lib/lab.ts
 
 # Final regression after canonical metadata changes.
