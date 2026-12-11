@@ -4,6 +4,9 @@ on:
     branches: [feature/stork-coffee-lab]
     paths:
       - '.github/workflows/lab-local.yml'
+      - 'src/**'
+      - 'public/**'
+      - 'package*.json'
 permissions:
   contents: read
 concurrency:
@@ -161,7 +164,7 @@ jobs:
                     await img.scrollIntoViewIfNeeded();
                     await p.waitForFunction(()=>{const i=document.querySelector('img[alt="Synthetic test image"]');return i?.complete&&i.naturalWidth===320});
                     assert.equal(await p.locator('figcaption').filter({hasText:'Test image only'}).count(),1);
-                    await ctx.grantPermissions(['clipboard-read','clipboard-write']);
+                    await ctx.grantPermissions(['clipboard-read','clipboard-write'],{origin:'http://127.0.0.1:8787'});
                     await calc.getByRole('button',{name:l==='ja'?'レシピをコピー':'Copy recipe',exact:true}).click();
                     await calc.getByRole('status').filter({hasText:l==='ja'?'コピーしました':'Copied'}).waitFor();
                     assert.match(await p.evaluate(()=>navigator.clipboard.readText()),/Water: 240 g/);
