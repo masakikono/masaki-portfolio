@@ -44,6 +44,21 @@ jobs:
           assert.equal(labSitemapPaths().length,0);assert.equal(labSitemapPaths(true).length,1);
           console.log('PASS in-memory article and affiliate approval');
           JS
+      - name: Verify calculator arithmetic
+        run: |
+          node --experimental-strip-types --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {calculateBrew} from './src/lib/lab-brew.ts';
+          for(let d=8;d<=24;d++)for(const r of [15,16,50/3,17])for(const p of [3,4,5])for(const b of [2,2.1,2.2,2.3,2.4,2.5]){
+            const x=calculateBrew(d,r,p,b);
+            assert.equal(x.rows.length,p);
+            assert.equal(x.rows.at(-1).cumulative,x.total);
+            assert.equal(Math.round(x.rows.reduce((s,v)=>s+v.amount,0)*10),Math.round(x.total*10));
+            assert(x.rows.every(v=>v.amount>0));
+          }
+          assert.throws(()=>calculateBrew(0,16,4,2),RangeError);
+          console.log('PASS 1224 arithmetic combinations');
+          JS
       - name: Build clean application before fixture injection
         run: npx --no-install opennextjs-cloudflare build
       - name: Generate disposable article fixtures
@@ -51,8 +66,8 @@ jobs:
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           const path='src/lib/lab.ts';
-          const t={title:'LAB TEST ARTICLE',description:'Synthetic test only',paragraphs:['Synthetic body'],publishedAt:'2026-01-01',updatedAt:'2026-01-02',pros:['Test pro'],cons:['Test con'],sources:[{label:'Test source',url:'https://example.invalid/source'}]};
-          const a={slug:'fixture-article',category:'equipment',approved:true,translations:{ja:t,en:t},productIds:['fixture-product','blocked-product'],author:'Test author',toolPaths:['/bench']};
+          const t={title:'LAB TEST ARTICLE',description:'Synthetic test only',paragraphs:['Synthetic body'],sections:[{heading:'TEST SECTION',body:'Synthetic section',table:{headers:['Parameter','Value'],rows:[['Test','Example']]}}],publishedAt:'2026-01-01',updatedAt:'2026-01-02',pros:['Test pro'],cons:['Test con'],sources:[{label:'Test source',url:'https://example.invalid/source'}]};
+          const a={slug:'fixture-article',brewCalculator:true,category:'equipment',approved:true,translations:{ja:t,en:t},productIds:['fixture-product','blocked-product'],author:'Test author',toolPaths:['/bench']};
           const b={...a,slug:'fixture-related',translations:{ja:{...t,title:'LAB TEST RELATED'}},productIds:[]};
           const draft={...a,slug:'unapproved-test',approved:false};
           fs.appendFileSync(path,'\narticles.push(...'+JSON.stringify([a,b,draft])+' satisfies Article[]);\nproducts.push(...'+JSON.stringify([{id:'fixture-product',name:'Test product',approved:true,affiliateUrl:'https://example.invalid/product'},{id:'blocked-product',name:'Blocked product',approved:false,affiliateUrl:'https://example.invalid/blocked'}])+');\n');
@@ -129,6 +144,17 @@ jobs:
                     await p.getByRole('link',{name:/LAB TEST ARTICLE/}).click();
                     await p.waitForURL('**/fixture-article');
                     await p.getByRole('heading',{name:'LAB TEST ARTICLE'}).waitFor();
+                    await p.getByRole('link',{name:'TEST SECTION'}).click();
+                    assert.equal(await p.locator('#section-0').innerText(),'TEST SECTION');
+                    const calc=p.getByTestId('lab-brew');
+                    await calc.getByTestId('brew-total').getByText('240.0 g').waitFor();
+                    await calc.getByTestId('dose').selectOption('20');
+                    await calc.getByTestId('pours').selectOption('5');
+                    await calc.getByTestId('brew-total').getByText('320.0 g').waitFor();
+                    assert.equal(await calc.locator('tbody tr').count(),5);
+                    assert.equal(await calc.locator('tbody tr').last().locator('td').last().innerText(),'320.0');
+                    await calc.getByRole('button').click();
+                    await calc.getByTestId('brew-total').getByText('240.0 g').waitFor();
                     assert.equal(await p.locator('article a[rel~="sponsored"]').count(),1);
                     assert.match(await p.locator('article aside').innerText(),l==='ja'?/広告：購入により報酬/:/Advertising: we may earn a commission/);
                     assert.equal(await p.locator('article a[rel~="sponsored"]').getAttribute('href'),'https://example.invalid/product');
