@@ -1,0 +1,17 @@
+"use client";
+import {useState,useId} from "react";
+import {calculateBrew} from "@/lib/lab-brew";
+export default function LabBrew({locale}:{locale:"ja"|"en"}){
+ const ja=locale==="ja", id=useId();
+ const [dose,D]=useState(15),[ratio,R]=useState(16),[pours,P]=useState(4),[bloom,B]=useState(2);
+ const result=calculateBrew(dose,ratio,pours,bloom);
+ return <section className="space-y-4 rounded-xl border border-slate-600 p-4" data-testid="lab-brew">
+ <h2 className="text-xl font-semibold">{ja?"抽出レシピ計算機":"Brew recipe calculator"}</h2>
+ <figure><svg viewBox="0 0 300 100" className="w-full" role="img" aria-labelledby={id+"-diagram"}><title id={id+"-diagram"}>{ja?"浸漬、透過、調整の模式図":"Schematic: immersion, percolation, adjustment"}</title>{[50,150,250].map((x,i)=><g key={x}><path d={`M${x-30} 12 L${x-8} 65 H${x+8} L${x+30} 12`} fill="none" stroke="#cbd5e1" strokeWidth="2"/><path d={`M${x-20} 36 H${x+20} L${x+8} 65 H${x-8} Z`} fill={i===0?"#527c9d":"#96704d"}/><rect x={x-15} y="65" width="30" height="5" fill="#daa520"/>{i>0&&<path d={`M${x} 73 v8`} stroke="#cbd5e1" strokeWidth="2"/>}<text x={x} y="95" textAnchor="middle" fontSize="10" fill="#e2e8f0">{(ja?["浸漬","透過","調整"]:["Immersion","Percolation","Adjustment"])[i]}</text></g>)}</svg><figcaption className="text-sm text-slate-300">{ja?"説明用の模式図":"Illustrative schematic"}</figcaption></figure>
+ <div className="grid gap-4 sm:grid-cols-2">{[{key:"dose",label:ja?"粉量 (g)":"Coffee (g)",value:dose,values:Array.from({length:17},(_,i)=>i+8),set:D},{key:"ratio",label:ja?"抽出比率":"Water ratio",value:ratio,values:[15,16,50/3,17],set:R},{key:"pours",label:ja?"注湯回数":"Pours",value:pours,values:[3,4,5],set:P},{key:"bloom",label:ja?"蒸らし倍率":"Bloom multiplier",value:bloom,values:[2,2.1,2.2,2.3,2.4,2.5],set:B}].map(f=><label key={f.key} className="grid gap-1">{f.label}<select data-testid={f.key} className="rounded border border-slate-500 bg-slate-900 p-2 text-white" value={f.value} onChange={e=>f.set(Number(e.target.value))}>{f.values.map(v=><option key={v} value={v}>{Number(v.toFixed(2))}</option>)}</select></label>)}</div>
+ <p aria-live="polite">{ja?"総湯量":"Total water"}: <strong data-testid="brew-total">{result.total.toFixed(1)} g</strong></p>
+ <table className="w-full text-sm"><thead><tr>{(ja?["投","湯量 (g)","累計 (g)"]:["Pour","Water (g)","Total (g)"]).map(t=><th key={t} scope="col" className="text-left">{t}</th>)}</tr></thead><tbody>{result.rows.map((r,i)=><tr key={i}><th scope="row" className="text-left">{i+1}</th><td>{r.amount.toFixed(1)}</td><td>{r.cumulative.toFixed(1)}</td></tr>)}</tbody></table>
+ <button type="button" className="rounded border border-slate-500 px-4 py-2" onClick={()=>{D(15);R(16);P(4);B(2)}}>{ja?"リセット":"Reset recipe"}</button>
+ <p className="text-sm text-slate-300">{ja?"計算上の参考値です。器具の容量と抽出条件を確認してください。":"Calculated reference only. Check brewer capacity and brewing conditions."}</p>
+ </section>
+}
