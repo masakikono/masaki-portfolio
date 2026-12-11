@@ -66,7 +66,9 @@ jobs:
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           const path='src/lib/lab.ts';
-          const t={title:'LAB TEST ARTICLE',description:'Synthetic test only',paragraphs:['Synthetic body'],sections:[{heading:'TEST SECTION',body:'Synthetic section',table:{headers:['Parameter','Value'],rows:[['Test','Example']]}}],publishedAt:'2026-01-01',updatedAt:'2026-01-02',pros:['Test pro'],cons:['Test con'],sources:[{label:'Test source',url:'https://example.invalid/source'}]};
+          fs.mkdirSync('public/lab-media',{recursive:true});
+          fs.writeFileSync('public/lab-media/ci-fixture.svg','<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#334155"/></svg>');
+          const t={title:'LAB TEST ARTICLE',description:'Synthetic test only',paragraphs:['Synthetic body'],image:{src:'/lab-media/ci-fixture.svg',alt:'Synthetic test image',caption:'Test image only',width:320,height:180},sections:[{heading:'TEST SECTION',body:'Synthetic section',table:{headers:['Parameter','Value'],rows:[['Test','Example']]}}],publishedAt:'2026-01-01',updatedAt:'2026-01-02',pros:['Test pro'],cons:['Test con'],sources:[{label:'Test source',url:'https://example.invalid/source'}]};
           const a={slug:'fixture-article',brewCalculator:true,category:'equipment',approved:true,translations:{ja:t,en:t},productIds:['fixture-product','blocked-product'],author:'Test author',toolPaths:['/bench']};
           const b={...a,slug:'fixture-related',translations:{ja:{...t,title:'LAB TEST RELATED'}},productIds:[]};
           const draft={...a,slug:'unapproved-test',approved:false};
@@ -153,8 +155,16 @@ jobs:
                     await calc.getByTestId('brew-total').getByText('320.0 g').waitFor();
                     assert.equal(await calc.locator('tbody tr').count(),5);
                     assert.equal(await calc.locator('tbody tr').last().locator('td').last().innerText(),'320.0');
-                    await calc.getByRole('button').click();
+                    await calc.getByRole('button',{name:l==='ja'?'リセット':'Reset recipe',exact:true}).click();
                     await calc.getByTestId('brew-total').getByText('240.0 g').waitFor();
+                    const img=p.getByRole('img',{name:'Synthetic test image'});
+                    await img.scrollIntoViewIfNeeded();
+                    await p.waitForFunction(()=>{const i=document.querySelector('img[alt="Synthetic test image"]');return i?.complete&&i.naturalWidth===320});
+                    assert.equal(await p.locator('figcaption').filter({hasText:'Test image only'}).count(),1);
+                    await ctx.grantPermissions(['clipboard-read','clipboard-write']);
+                    await calc.getByRole('button',{name:l==='ja'?'レシピをコピー':'Copy recipe',exact:true}).click();
+                    await calc.getByRole('status').filter({hasText:l==='ja'?'コピーしました':'Copied'}).waitFor();
+                    assert.match(await p.evaluate(()=>navigator.clipboard.readText()),/Water: 240 g/);
                     assert.equal(await p.locator('article a[rel~="sponsored"]').count(),1);
                     assert.match(await p.locator('article aside').innerText(),l==='ja'?/広告：購入により報酬/:/Advertising: we may earn a commission/);
                     assert.equal(await p.locator('article a[rel~="sponsored"]').getAttribute('href'),'https://example.invalid/product');
@@ -184,9 +194,12 @@ jobs:
           node check.cjs
       - name: Remove disposable fixture source
         if: always()
-        run: git restore -- src/lib/lab.ts
+        run: |
+          git restore -- src/lib/lab.ts
+          rm -f public/lab-media/ci-fixture.svg
       - name: Verify application manifests unchanged
         if: always()
         run: git diff --exit-code -- package.json package-lock.json src/lib/lab.ts
+
 
 # Final regression after canonical metadata changes.
