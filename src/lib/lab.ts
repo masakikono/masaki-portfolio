@@ -5,7 +5,7 @@ export type Category = typeof categories[number];
 export const labels: Record<Category, Record<Locale,string>> = {
  equipment:{ja:"器具",en:"Equipment"}, brewing:{ja:"抽出",en:"Brewing"}, roasting:{ja:"焙煎",en:"Roasting"}, "global-insights":{ja:"海外コーヒー事情",en:"Global Insights"}
 };
-export type Article = {slug:string; category:Category; approved:boolean; translations:Partial<Record<Locale,{title:string; description:string; paragraphs:string[]; sections?:{heading:string;body:string;table?:{headers:string[];rows:string[][]}}[]; publishedAt:string; updatedAt?:string; sources?:{label:string;url:string}[]; experience?:string; pros?:string[]; cons?:string[]}>>; productIds:string[]; brewCalculator?:boolean; author?:string; disclosure?:string; relatedSlugs?:string[]; toolPaths?:string[]};
+export type Article = {slug:string; category:Category; approved:boolean; translations:Partial<Record<Locale,{title:string; description:string; paragraphs:string[]; image?:{src:string;alt:string;caption:string;width:number;height:number}; sections?:{heading:string;body:string;table?:{headers:string[];rows:string[][]}}[]; publishedAt:string; updatedAt?:string; sources?:{label:string;url:string}[]; experience?:string; pros?:string[]; cons?:string[]}>>; productIds:string[]; brewCalculator?:boolean; author?:string; disclosure?:string; relatedSlugs?:string[]; toolPaths?:string[]};
 export const articles: Article[] = [];
 export type Product = {id:string; name:string; approved:boolean; affiliateUrl?:string};
 export const products: Product[] = [];
