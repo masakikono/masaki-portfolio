@@ -4,6 +4,7 @@ import {calculateBrew} from "@/lib/lab-brew";
 export default function LabBrew({locale}:{locale:"ja"|"en"}){
  const ja=locale==="ja", id=useId();
  const [dose,D]=useState(15),[ratio,R]=useState(16),[pours,P]=useState(4),[bloom,B]=useState(2);
+ const [copyStatus,S]=useState("");
  const result=calculateBrew(dose,ratio,pours,bloom);
  return <section className="space-y-4 rounded-xl border border-slate-600 p-4" data-testid="lab-brew">
  <h2 className="text-xl font-semibold">{ja?"抽出レシピ計算機":"Brew recipe calculator"}</h2>
@@ -12,6 +13,8 @@ export default function LabBrew({locale}:{locale:"ja"|"en"}){
  <p aria-live="polite">{ja?"総湯量":"Total water"}: <strong data-testid="brew-total">{result.total.toFixed(1)} g</strong></p>
  <table className="w-full text-sm"><thead><tr>{(ja?["投","湯量 (g)","累計 (g)"]:["Pour","Water (g)","Total (g)"]).map(t=><th key={t} scope="col" className="text-left">{t}</th>)}</tr></thead><tbody>{result.rows.map((r,i)=><tr key={i}><th scope="row" className="text-left">{i+1}</th><td>{r.amount.toFixed(1)}</td><td>{r.cumulative.toFixed(1)}</td></tr>)}</tbody></table>
  <button type="button" className="rounded border border-slate-500 px-4 py-2" onClick={()=>{D(15);R(16);P(4);B(2)}}>{ja?"リセット":"Reset recipe"}</button>
+ <button type="button" className="rounded border border-slate-500 px-4 py-2" onClick={async()=>{try{await navigator.clipboard.writeText([ja?"抽出レシピ":"Brew recipe",`Coffee: ${dose} g`,`Water: ${result.total} g`,`Ratio: 1:${ratio.toFixed(2)}`,...result.rows.map((r,i)=>`${i+1}: ${r.amount.toFixed(1)} g / ${r.cumulative.toFixed(1)} g`)].join("\n"));S(ja?"コピーしました":"Copied")}catch{S(ja?"コピーできませんでした":"Copy failed")}}}>{ja?"レシピをコピー":"Copy recipe"}</button>
+ <p role="status">{copyStatus}</p>
  <p className="text-sm text-slate-300">{ja?"計算上の参考値です。器具の容量と抽出条件を確認してください。":"Calculated reference only. Check brewer capacity and brewing conditions."}</p>
  </section>
 }
