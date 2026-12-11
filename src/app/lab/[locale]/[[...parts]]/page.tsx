@@ -1,3 +1,4 @@
+import LabBrew from "@/components/LabBrew";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {SITE_URL} from "@/lib/site-url";
@@ -38,7 +39,7 @@ export default async function Page({params}:Props){
  <nav aria-label={ja?"パンくず":"Breadcrumb"}><Link href={base+"/category/"+item!.category}>{labels[item!.category][l]}</Link></nav>
  <p>{a.description}</p><p>{item!.author??"Masaki Kono"} · <time dateTime={a.publishedAt}>{a.publishedAt}</time>{a.updatedAt&&<> · {ja?"更新":"Updated"} <time dateTime={a.updatedAt}>{a.updatedAt}</time></>}</p>
  {(links.length>0||item!.disclosure)&&<aside className="border border-slate-600 p-4 rounded"><p>{links.length>0?(ja?"広告：購入により報酬を受け取る場合があります。":"Advertising: we may earn a commission from purchases."):""}</p><p>{item!.disclosure}</p><Link className="underline" href={base+"/disclosure"}>{ja?"広告開示":"Affiliate disclosure"}</Link></aside>}
- {a.experience&&<p>{a.experience}</p>}{a.paragraphs.map((p,i)=><p key={i}>{p}</p>)}
+ {a.sections?.length ? <nav aria-label={ja?"目次":"Contents"} className="rounded border border-slate-600 p-4"><h2>{ja?"目次":"Contents"}</h2>{a.sections.map((s,i)=><p key={i}><a className="underline" href={"#section-"+i}>{s.heading}</a></p>)}</nav>:null}{a.experience&&<p>{a.experience}</p>}{a.paragraphs.map((p,i)=><p key={i}>{p}</p>)}{a.sections?.map((s,i)=><section key={i} className="space-y-3"><h2 id={"section-"+i} className="scroll-mt-24 text-xl font-semibold">{s.heading}</h2><p>{s.body}</p>{s.table&&<div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr>{s.table.headers.map((h,j)=><th key={j} scope="col" className="p-2 text-left">{h}</th>)}</tr></thead><tbody>{s.table.rows.map((row,j)=><tr key={j}>{row.map((v,k)=><td key={k} className="p-2 border-t border-slate-700">{v}</td>)}</tr>)}</tbody></table></div>}</section>)}{item!.brewCalculator&&<LabBrew locale={l}/>}
  {[{title:ja?"メリット":"Pros",values:a.pros},{title:ja?"デメリット":"Cons",values:a.cons}].map(g=>g.values?.length?<section key={g.title}><h2 className="text-xl font-semibold">{g.title}</h2><ul className="list-disc pl-6">{g.values.map((v,i)=><li key={i}>{v}</li>)}</ul></section>:null)}
  {links.map(x=><p key={x.id}><a className="underline" href={x.url} rel="sponsored noopener">{ja?"広告・購入リンク":"Sponsored purchase link"}: {x.name}</a></p>)}
  {a.sources?.length?<section><h2>{ja?"参考資料":"Sources"}</h2>{a.sources.map((s,i)=>s.url.startsWith("https://")?<p key={i}><a className="underline" href={s.url}>{s.label}</a></p>:null)}</section>:null}
