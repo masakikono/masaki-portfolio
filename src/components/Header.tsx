@@ -2,10 +2,13 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useLanguage } from "@/context/LanguageContext";
 
 const Header = () => {
   const { lang, setLang, t } = useLanguage();
+  const pathname = usePathname();
+  const isLab = pathname === '/lab' || pathname.startsWith('/lab/');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navItems = [
@@ -20,7 +23,7 @@ const Header = () => {
   ];
 
   return (
-    <header className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-md border-b border-border transition-all duration-300 print:hidden">
+    <header className={`fixed top-0 w-full z-50 ${isLab ? "bg-background" : "bg-background/80 backdrop-blur-md"} border-b border-border transition-all duration-300 print:hidden`}>
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
         <div className="flex items-center space-x-6 z-50 relative">
           <Link href="/" className="text-lg tracking-[0.3em] font-bold uppercase text-foreground">
