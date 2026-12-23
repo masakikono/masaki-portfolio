@@ -1,0 +1,52 @@
+name: Static portfolio
+on:
+  push:
+    branches: [release/cloudflare-static]
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SITE_URL: https://masaki-portfolio.pages.dev
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          set -eu
+          find src/app -name route.ts
+          npm ci --ignore-scripts --no-fund --no-audit
+          npm audit --audit-level=high
+          rm -rf src/app/api
+          sed -i '/const nextConfig: NextConfig = {/a\  output: "export",' next.config.ts
+          sed -i '/^  images: {/a\    unoptimized: true,' next.config.ts
+          sed -i '1i export const dynamic = "force-static";' src/app/{robots,sitemap}.ts
+          sed -i '14,42d;122,131d' src/components/Contact.tsx
+          npm run build
+          cat >out/_headers <<'EOF'
+          /*
+            X-Content-Type-Options: nosniff
+            X-Frame-Options: DENY
+            Referrer-Policy: strict-origin-when-cross-origin
+            Permissions-Policy: microphone=(), camera=(), geolocation=()
+            Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; frame-src https://calendly.com https://*.calendly.com https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; upgrade-insecure-requests
+          EOF
+          for p in index contact coffee-tools brew-advisor bench roast-timer journey portfolio products insights 404; do test -s "out/$p.html"; done
+          test ! -e out/_worker.js
+          test ! -e out/functions
+          test ! -e out/api
+          find out -type f | wc -l
+          find out -maxdepth 2 -type f | head -100
+          if find out -type f \( -name '*.map' -o -name '.env*' -o -size +24M \) | grep -q .; then exit 1; fi
+          if grep -rIlE 'BEGIN (RSA |EC )?PRIVATE KEY|ghp_[[:alnum:]]{36}|AKIA[A-Z0-9]{16}|/api/contact' out; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: masaki-portfolio
+          path: out/
+          retention-days: 2
