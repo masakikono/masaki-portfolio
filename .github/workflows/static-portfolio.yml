@@ -31,7 +31,9 @@ jobs:
           sed -i '/^  images: {/a\    unoptimized: true,' next.config.ts
           sed -i '1i export const dynamic = "force-static";' src/app/{robots,sitemap}.ts
           sed -i '14,40d;122,131d' src/components/Contact.tsx
+          find public -iname '*.pdf' -delete
           npm run build
+          if grep -rIl 'masaki_kono_resume.pdf' out; then exit 1; fi
           grep -q 'mailto:' out/contact.html
           cat >out/_headers <<'EOF'
           /*
