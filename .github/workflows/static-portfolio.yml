@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
-      SITE_URL: https://masaki-portfolio.pages.dev
+      SITE_URL: https://masakikono-portfolio.pages.dev
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4
@@ -45,6 +45,9 @@ jobs:
           test ! -e out/_worker.js
           test ! -e out/functions
           test ! -e out/api
+          grep -q "$SITE_URL" out/sitemap.xml
+          grep -q "$SITE_URL" out/index.html
+          find out -type f ! -name '*.js' ! -name '*.css' ! -name '*.txt' ! -name '*.html' | sort
           find out -type f | wc -l
           find out -maxdepth 2 -type f | head -100
           if find out -type f \( -name '*.map' -o -name '.env*' -o -size +24M \) | grep -q .; then exit 1; fi
