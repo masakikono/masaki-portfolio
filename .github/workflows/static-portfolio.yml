@@ -30,8 +30,9 @@ jobs:
           sed -i '/const nextConfig: NextConfig = {/a\  output: "export",' next.config.ts
           sed -i '/^  images: {/a\    unoptimized: true,' next.config.ts
           sed -i '1i export const dynamic = "force-static";' src/app/{robots,sitemap}.ts
-          sed -i '14,42d;122,131d' src/components/Contact.tsx
+          sed -i '14,40d;122,131d' src/components/Contact.tsx
           npm run build
+          grep -q 'mailto:' out/contact.html
           cat >out/_headers <<'EOF'
           /*
             X-Content-Type-Options: nosniff
