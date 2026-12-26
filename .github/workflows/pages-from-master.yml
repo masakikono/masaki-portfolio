@@ -1,7 +1,8 @@
 name: Cloudflare Pages from master
 on:
   push:
-    branches: [master, ci/pages-from-master]
+    branches: [master]
+    paths-ignore: ['.github/workflows/pages-from-master.yml', 'docs/**', '**.md']
   workflow_dispatch:
 concurrency:
   group: pages-${{ github.ref }}
@@ -96,4 +97,4 @@ jobs:
             echo "::error::Configure Pages credentials in cloudflare-production, then rerun this job."
             exit 1
           fi
-          "$RUNNER_TEMP/deploy/node_modules/.bin/wrangler" pages deploy out --project-name=masakikono-portfolio --commit-hash="$GITHUB_SHA"
+          "$RUNNER_TEMP/deploy/node_modules/.bin/wrangler" pages deploy out --project-name=masakikono-portfolio --branch=main --commit-hash="$GITHUB_SHA"
