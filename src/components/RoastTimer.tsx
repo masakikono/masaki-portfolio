@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Check, Download, Flame, Timer } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-import { formatTime, newRoast, parseTime, readRoastStore, ROAST_STORAGE_KEY, roastMetrics, roastsCsv, targetTime, updateRoast } from "@/lib/roast-timer";
+import { markPhase, formatTime, newRoast, parseTime, readRoastStore, ROAST_STORAGE_KEY, roastMetrics, roastsCsv, targetTime, updateRoast } from "@/lib/roast-timer";
 import type { Roast, RoastStore } from "@/lib/roast-timer";
 import styles from "./RoastTimer.module.css";
 
@@ -18,6 +18,8 @@ export default function RoastTimer() {
   const [now, setNow] = useState(0);
   const [storageError, setStorageError] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [eventKey, setEventKey] = useState<"yellow" | "crack">("yellow");
+  const nextKey = store.current.yellow == null ? "yellow" : "crack";
   const [crackInput, setCrackInput] = useState("");
   const [editError, setEditError] = useState(false);
   const [targetInput, setTargetInput] = useState("20");
@@ -102,23 +104,26 @@ export default function RoastTimer() {
     change(r => r.start !== null ? r : { ...r, id: crypto.randomUUID(), start: Date.now() });
     setNotice(null);
   }
-  function firstCrack() {
-    change(r => r.start === null || r.end !== null || r.crack !== null ? r : { ...r, crack: Math.max(r.start + 1, Date.now()) });
+  function record(key: "yellow" | "crack") {
+    change(r => markPhase(r, key, Date.now()));
+    setEditing(false);
     setNotice(null);
   }
   function finish() {
     const r = storeRef.current.current;
     if (r.start === null || r.end !== null) return;
     if (r.crack === null && !window.confirm(text("1ハゼが未記録です。DTRなしで焙煎を終了しますか？", "First crack is not recorded. Finish without a DTR?"))) return;
-    change(r => ({ ...r, end: Math.max(r.crack ?? r.start! + 1, Date.now()) }));
+    change(r => ({ ...r, end: Math.max(r.crack ?? r.yellow ?? r.start! + 1, Date.now()) }));
     setNotice("saved");
     setEditing(false);
   }
-  function correctCrack() {
+  function correctEvent() {
     const ms = parseTime(crackInput);
     const r = storeRef.current.current;
     if (r.start === null || ms === null || ms <= 0 || ms > roastMetrics(r, Date.now()).total) { setEditError(true); return; }
-    change(r => ({ ...r, crack: r.start! + ms }));
+    const corrected = markPhase(r, eventKey, r.start + ms, true);
+    if (corrected === r) { setEditError(true); return; }
+    change(() => corrected);
     setEditing(false);
     setNotice("corrected");
   }
@@ -142,7 +147,7 @@ export default function RoastTimer() {
 
         <div className={styles.layout}>
           <section className={styles.timer} aria-label={text("焙煎タイマー", "Roast timer")}>
-            <div className={styles.topline}><span className={styles.status}>{done ? <Check size={13}/> : <span className={running ? styles.live : styles.dot}/>} {done ? text("焙煎完了", "COMPLETE") : running ? (current.crack === null ? text("焙煎中", "ROASTING") : "DEVELOPMENT") : text("準備完了", "READY TO ROAST")}</span><Flame size={20} strokeWidth={1}/></div>
+            <div className={styles.topline}><span className={styles.status}>{done ? <Check size={13}/> : <span className={running ? styles.live : styles.dot}/>} {done ? text("焙煎完了", "COMPLETE") : running ? (current.crack === null ? (current.yellow == null ? "DRYING" : "MAILLARD") : "DEVELOPMENT") : text("準備完了", "READY TO ROAST")}</span><Flame size={20} strokeWidth={1}/></div>
             <p className={styles.timerLabel}>{text("総焙煎時間", "TOTAL ROAST TIME")}</p>
             <div className={styles.total} data-testid="roast-total">{formatTime(metrics.total)}</div>
             <div className={styles.metrics}>
@@ -154,13 +159,30 @@ export default function RoastTimer() {
             <p className={styles.prompt}>{done ? text("豆名やメモは終了後も編集できます。", "You can still edit the batch details and notes.") : running ? text("豆の色・香りを確認しながら判断しましょう。", "Watch the color and aroma as your roast develops.") : text("豆を投入したタイミングでスタート。", "Start the timer when you charge the beans.")}</p>
             <div className={styles.actions}>
               {current.start === null && <button className={styles.primary} disabled={!ready} onClick={start}><Timer size={18}/>{text("焙煎スタート", "Start roast")}<ArrowUpRight size={18}/></button>}
-              {running && current.crack === null && <button className={styles.primary} onClick={firstCrack}>{text("1ハゼ開始を記録", "First crack")} ＋</button>}
+              {running && current.crack === null && <button className={styles.primary} onClick={() => record(nextKey)}>
+                {nextKey === "yellow" ? text("イエローを記録", "Mark yellowing") : text("1ハゼ開始を記録", "First crack")} ＋
+              </button>}
               {running && <button className={styles.stop} onClick={finish}>{text("焙煎終了", "Finish roast")}</button>}
               {done && <button className={styles.primary} onClick={() => { change(r => newRoast(r.target)); setEditing(false); setNotice(null); }}>{text("次の焙煎へ", "Next roast")}<ArrowUpRight size={18}/></button>}
             </div>
-            <div className={styles.crackRow}><span>{text("1ハゼ開始", "First crack")} <b data-testid="roast-crack">{current.crack === null ? text("未記録", "Not recorded") : formatTime(current.crack - current.start!)}</b></span><button disabled={current.start === null} onClick={() => { setCrackInput(current.crack === null ? "" : formatTime(current.crack-current.start!)); setEditError(false); setEditing(true); }}>{text("時刻を修正", "Edit time")}</button></div>
-            {editing && <form className={styles.correction} onSubmit={e => { e.preventDefault(); correctCrack(); }}><label htmlFor="crack-time">{text("焙煎開始からの経過時間（分:秒）", "Elapsed time from roast start (mm:ss)")}</label><div><input id="crack-time" value={crackInput} onChange={e => setCrackInput(e.target.value)} placeholder="08:30" inputMode="text" autoFocus aria-describedby={editError ? "crack-error" : undefined}/><button type="submit">{text("反映", "Apply")}</button><button type="button" onClick={() => setEditing(false)}>{text("閉じる", "Close")}</button></div>{editError && <p id="crack-error" role="alert">{text("00:01〜総焙煎時間を「分:秒」で入力してください。", "Enter a time from 00:01 to the total roast time as mm:ss.")}</p>}{current.crack !== null && <button type="button" className={styles.textButton} onClick={() => { if(window.confirm(text("1ハゼの記録を取り消しますか？", "Remove the first-crack record?"))) {change(r=>({...r,crack:null})); setEditing(false);} }}>{text("1ハゼの記録を取り消す", "Remove first-crack record")}</button>}</form>}
-            <p className={styles.hint}>{text("1ハゼは自動検知しません。音を聞いてタップしてください。", "First crack is recorded manually. Listen, then tap.")}</p>
+            <div className={styles.crackRow}>
+              <span>Drying <b>{formatTime(metrics.drying)}</b></span>
+              <span>Maillard <b>{formatTime(metrics.maillard)}</b></span>
+            </div>
+            {(["yellow", "crack"] as const).map(key => {
+              const time = current[key];
+              const label = key === "yellow" ? text("イエロー", "Yellowing") : text("1ハゼ開始", "First crack");
+              return <div className={styles.crackRow} key={key}>
+                <span>{label} <b data-testid={"roast-" + key}>{time == null ? text("未記録", "Not recorded") : formatTime(time - current.start!)}</b></span>
+                <button disabled={current.start === null} aria-label={label + text("の時刻を修正", " edit time")} onClick={() => {
+                  setEventKey(key); setCrackInput(time == null ? "" : formatTime(time - current.start!));
+                  setEditError(false); setEditing(true);
+                }}>{text("時刻を修正", "Edit time")}</button>
+              </div>;
+            })}
+            {editing && <form className={styles.correction} onSubmit={e => { e.preventDefault(); correctEvent(); }}><label htmlFor="crack-time">{eventKey === "yellow" ? "Yellowing · " : "First crack · "}{text("経過時間（分:秒）", "Elapsed time from roast start (mm:ss)")}</label><div><input id="crack-time" value={crackInput} onChange={e => setCrackInput(e.target.value)} placeholder="08:30" inputMode="text" autoFocus aria-describedby={editError ? "crack-error" : undefined}/><button type="submit">{text("反映", "Apply")}</button><button type="button" onClick={() => setEditing(false)}>{text("閉じる", "Close")}</button></div>{editError && <p id="crack-error" role="alert">{text("開始後から終了までの時刻を分:秒で入力してください。イエローは1ハゼより前です。", "Use mm:ss within the roast. Yellowing must precede first crack.")}</p>}{current[eventKey] != null && <button type="button" className={styles.textButton} onClick={() => { if(window.confirm(text("選択した記録を取り消しますか？", "Remove this event?"))) {change(r=>({...r,[eventKey]:null})); setEditing(false);} }}>{text("この記録を取り消す", "Remove this event")}</button>}</form>}
+            {running && nextKey === "yellow" && current.crack === null && <button className={styles.textButton} onClick={() => record("crack")}>{text("イエローを飛ばして今の1ハゼを記録", "Skip yellowing and mark first crack now")}</button>}
+            <p className={styles.hint}>{text("豆が黄色に変わったらイエロー、1ハゼが始まったらもう一度タップ。そこからデベロップメントを計測します。", "Tap at yellowing, then at first crack to start development.")}</p>
             <p className={styles.notice} role="status">{notice === "restored" ? text("進行中の焙煎を復元しました。", "Your in-progress roast has been restored.") : notice === "saved" ? (storageError ? text("焙煎を終了しました。CSVで記録を保管してください。", "Roast finished. Export a CSV to keep your record.") : text("このブラウザに保存しました。", "Saved in this browser.")) : notice === "corrected" ? text("1ハゼ開始時刻を修正しました。", "First-crack time updated.") : ""}</p>
           </section>
 
@@ -179,7 +201,7 @@ export default function RoastTimer() {
 
         {storageError && <p className={styles.warning} role="alert">{text("ブラウザの保存領域を利用できないか、保存データを読み込めませんでした。記録はCSVで保管してください。", "Browser storage is unavailable or saved data could not be read. Export your records as CSV.")}</p>}
         <section className={styles.journal}><div className={styles.journalHeading}><div><p className={styles.eyebrow}>YOUR ROAST JOURNAL</p><h2>{text("焙煎の記録", "Roast journal")} <span>{String(store.history.length).padStart(2,"0")}</span></h2></div><button className={styles.export} disabled={!store.history.length} onClick={exportCsv}><Download size={14}/>{text("CSVを書き出す", "Export CSV")}</button></div>
-          {!store.history.length ? <div className={styles.empty}><Timer size={24} strokeWidth={1}/><p>{text("まだ焙煎の記録はありません。", "Your first roast starts here.")}</p><span>{text("焙煎が終わると、ここに記録が並びます。", "Completed roasts will appear in your journal.")}</span></div> : store.history.map(r=>{const m=roastMetrics(r,r.end!);return <article className={styles.record} key={r.id}><div className={styles.recordName}><small>{new Date(r.start!).toLocaleString(jp ? "ja-JP" : "en-GB",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</small><h3>{r.bean || text("名称未設定", "Untitled roast")}{r.weight ? ` / ${r.weight}g` : ""}</h3></div><div><small>{text("総時間", "TOTAL")}</small><b>{formatTime(m.total)}</b></div><div><small>DEVELOPMENT</small><b>{formatTime(m.development)}</b></div><div><small>DTR</small><b>{m.ratio === null ? "—" : `${m.ratio.toFixed(1)}%`}</b></div>{r.notes&&<p className={styles.recordNotes}>{r.notes}</p>}</article>;})}
+          {!store.history.length ? <div className={styles.empty}><Timer size={24} strokeWidth={1}/><p>{text("まだ焙煎の記録はありません。", "Your first roast starts here.")}</p><span>{text("焙煎が終わると、ここに記録が並びます。", "Completed roasts will appear in your journal.")}</span></div> : store.history.map(r=>{const m=roastMetrics(r,r.end!);return <article className={styles.record} key={r.id}><div className={styles.recordName}><small>{new Date(r.start!).toLocaleString(jp ? "ja-JP" : "en-GB",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</small><h3>{r.bean || text("名称未設定", "Untitled roast")}{r.weight ? ` / ${r.weight}g` : ""}</h3></div><div><small>{text("総時間", "TOTAL")}</small><b>{formatTime(m.total)}</b></div><div><small>DEVELOPMENT</small><b>{formatTime(m.development)}</b></div><div><small>DTR</small><b>{m.ratio === null ? "—" : `${m.ratio.toFixed(1)}%`}</b></div>{r.yellow != null && <p className={styles.recordNotes}>Yellowing {formatTime(r.yellow-r.start!)} · Maillard {formatTime(m.maillard)} · FC {formatTime(r.crack === null ? null : r.crack-r.start!)}</p>}{r.notes&&<p className={styles.recordNotes}>{r.notes}</p>}</article>;})}
           <p className={styles.hint}>{text("記録はこの端末・ブラウザに最大50件保存。端末間の同期はありません。ブラウザのデータ削除で消えるため、必要な記録はCSVで保管してください。", "Up to 50 roasts are stored in this browser only. There is no cross-device sync. Clearing browser data removes them; export important records as CSV.")}</p>
         </section>
         <div className={styles.bottom}><span>SMALL BATCH, YOUR PACE.</span><span>{text("焙煎中は火元から離れず、スマホは熱源から離して設置。", "Attend your roast and keep your phone away from the heat.")}</span></div>
