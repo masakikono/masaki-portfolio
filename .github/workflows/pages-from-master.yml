@@ -1,0 +1,99 @@
+name: Cloudflare Pages from master
+on:
+  push:
+    branches: [master, ci/pages-from-master]
+  workflow_dispatch:
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SITE_URL: https://masakikono-portfolio.pages.dev
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          set -eu
+          find src/app -name route.ts
+          npm ci --ignore-scripts --no-fund --no-audit
+          find src -type f \( -name '*.tsx' -o -name '*.ts' \) -exec sed -i "s|https://masaki-portfolio.vercel.app|$SITE_URL|g" {} +
+          test ! -e functions
+          test ! -e public/_worker.js
+          npm audit
+          sed -i "s/export const runtime = 'edge';/export const dynamic = 'force-static';/" src/app/opengraph-image.tsx
+          grep -rn '/api/' src/components src/app --include='*.tsx' || true
+          rm -rf src/app/api
+          sed -i '/const nextConfig: NextConfig = {/a\  output: "export",' next.config.ts
+          sed -i '/^  images: {/a\    unoptimized: true,' next.config.ts
+          sed -i '1i export const dynamic = "force-static";' src/app/{robots,sitemap}.ts
+          sed -i '/const \[subject, setSubject\]/,/^  const contactData =/ { /const contactData =/!d; }; /<form onSubmit={handleSubmit}/,/<\/form>/d' src/components/Contact.tsx
+          find public -iname '*.pdf' -delete
+          npm run build
+          if grep -rIl 'masaki_kono_resume.pdf' out; then exit 1; fi
+          if grep -qi '<form' out/contact.html; then exit 1; fi
+          grep -q 'Maillard' out/roast-timer.html
+          grep -q 'mailto:' out/contact.html
+          cat >out/_headers <<'EOF'
+          /*
+            X-Content-Type-Options: nosniff
+            X-Frame-Options: DENY
+            Referrer-Policy: strict-origin-when-cross-origin
+            Permissions-Policy: microphone=(), camera=(), geolocation=()
+            Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; frame-src https://calendly.com https://*.calendly.com https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; upgrade-insecure-requests
+          EOF
+          for p in index contact coffee-tools brew-advisor bench roast-timer journey portfolio products insights 404; do test -s "out/$p.html"; done
+          test ! -e out/_worker.js
+          test ! -e out/functions
+          test ! -e out/api
+          grep -q "$SITE_URL" out/sitemap.xml
+          grep -q "$SITE_URL" out/index.html
+          find out -type f ! -name '*.js' ! -name '*.css' ! -name '*.txt' ! -name '*.html' | sort
+          find out -type f | wc -l
+          find out -maxdepth 2 -type f | head -100
+          if find out -type f \( -name '*.map' -o -name '.env*' -o -size +24M \) | grep -q .; then exit 1; fi
+          if grep -rIlE 'BEGIN (RSA |EC )?PRIVATE KEY|ghp_[[:alnum:]]{36}|AKIA[A-Z0-9]{16}|/api/contact' out; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages-static
+          path: out/
+          retention-days: 1
+
+  publish:
+    needs: export
+    if: github.ref == 'refs/heads/master' && github.ref_type == 'branch'
+    environment: cloudflare-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pages-static
+          path: out
+      - run: |
+          test -s out/_headers
+          test -s out/index.html
+          test ! -e out/_worker.js
+          test ! -e out/functions
+          npm install --ignore-scripts --no-fund --no-audit --prefix "$RUNNER_TEMP/deploy" wrangler@4.171.1
+          "$RUNNER_TEMP/deploy/node_modules/.bin/wrangler" --version
+      - name: Publish static files only
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Configure Pages credentials in cloudflare-production, then rerun this job."
+            exit 1
+          fi
+          "$RUNNER_TEMP/deploy/node_modules/.bin/wrangler" pages deploy out --project-name=masakikono-portfolio --commit-hash="$GITHUB_SHA"
