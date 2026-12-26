@@ -30,6 +30,11 @@ export default function RoastTimer() {
   const running = current.start !== null && current.end === null;
   const done = current.end !== null;
   const metrics = roastMetrics(current, now);
+  const phases = [
+    {name:"Drying", time:metrics.drying, color:"#7ed9b1"},
+    {name:"Maillard", time:metrics.maillard, color:"#ebbc58"},
+    {name:"Development", time:metrics.development, color:"#ff886d"}
+  ].map(p => ({...p, pct: p.time == null || !metrics.total ? null : 100*p.time/metrics.total}));
   const goal = targetTime(current);
 
   useEffect(() => {
@@ -156,6 +161,18 @@ export default function RoastTimer() {
             </div>
             <div className={styles.targetLine}><span>{text("目標", "TARGET")} <b>{current.target.toFixed(1)}%</b></span><span>{goal === null ? text("1ハゼ記録後に到達予定を表示", "Record first crack to estimate") : done ? text("最終値", "FINAL DTR") + " " + metrics.ratio!.toFixed(1) + "%" : now >= goal ? text("目標DTRに到達", "Target DTR reached") : text("目標まで ", "Target in ") + formatTime(Math.ceil((goal - now)/1000)*1000)}</span></div>
             <div className={styles.track}><div style={{width: `${Math.min(100, (metrics.ratio ?? 0)/current.target*100)}%`}}/></div>
+            <section className={styles.phases} aria-label={text("焙煎時間の内訳","Phase distribution")}>
+              <div className={styles.segments} aria-hidden="true">
+                {phases.map(p => <span key={p.name} style={{background:p.color,width:(p.pct ?? 0)+"%"}} />)}
+              </div>
+              <div className={styles.phaseLabels}>
+                {phases.map(p => <div key={p.name}>
+                  <span style={{color:p.color}}>{p.name}</span>
+                  <strong>{p.pct == null ? "—" : p.pct.toFixed(1)+"%"}</strong>
+                  <small>{formatTime(p.time)}</small>
+                </div>)}
+              </div>
+            </section>
             <p className={styles.prompt}>{done ? text("豆名やメモは終了後も編集できます。", "You can still edit the batch details and notes.") : running ? text("豆の色・香りを確認しながら判断しましょう。", "Watch the color and aroma as your roast develops.") : text("豆を投入したタイミングでスタート。", "Start the timer when you charge the beans.")}</p>
             <div className={styles.actions}>
               {current.start === null && <button className={styles.primary} disabled={!ready} onClick={start}><Timer size={18}/>{text("焙煎スタート", "Start roast")}<ArrowUpRight size={18}/></button>}
@@ -165,10 +182,7 @@ export default function RoastTimer() {
               {running && <button className={styles.stop} onClick={finish}>{text("焙煎終了", "Finish roast")}</button>}
               {done && <button className={styles.primary} onClick={() => { change(r => newRoast(r.target)); setEditing(false); setNotice(null); }}>{text("次の焙煎へ", "Next roast")}<ArrowUpRight size={18}/></button>}
             </div>
-            <div className={styles.crackRow}>
-              <span>Drying <b>{formatTime(metrics.drying)}</b></span>
-              <span>Maillard <b>{formatTime(metrics.maillard)}</b></span>
-            </div>
+
             {(["yellow", "crack"] as const).map(key => {
               const time = current[key];
               const label = key === "yellow" ? text("イエロー", "Yellowing") : text("1ハゼ開始", "First crack");
