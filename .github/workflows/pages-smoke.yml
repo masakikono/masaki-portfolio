@@ -1,0 +1,20 @@
+name: Pages smoke
+on:
+  push:
+    branches: [verify/pages-20261226]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: |
+          set -eu
+          url=https://masakikono-portfolio.pages.dev
+          curl -fsS --retry 3 -D headers "$url/" -o home
+          grep -iE '^(HTTP|content-security-policy:|x-frame-options:|x-content-type-options:|permissions-policy:|referrer-policy:|strict-transport-security:)' headers
+          for p in contact coffee-tools roast-timer bench brew-advisor about journey insights portfolio products resume sitemap.xml; do
+            curl -fsS -o page -w "$p %{http_code}\n" "$url/$p"
+            if [ "$p" = contact ]; then grep -q mailto: page; ! grep -q '<form' page || exit 1; fi
+          done
+          for h in content-security-policy x-frame-options x-content-type-options permissions-policy referrer-policy; do grep -iq "^$h:" headers; done
