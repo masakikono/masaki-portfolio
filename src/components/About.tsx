@@ -50,15 +50,15 @@ const About = () => {
           <h3 className="text-sm font-semibold tracking-widest text-[#daa520] mb-6">{lang === "ja" ? "専門性・スキル" : "Expertise & skills"}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {(lang === "ja" ? [
-              ["コーヒー", "焙煎、品質管理、カッピング、抽出。Diedrich、IKAWA、Cropsterの実務経験。"],
-              ["法人営業・事業開発", "B2B営業、卸売、英国市場開拓、顧客折衝。"],
-              ["国際経験", "日本・豪州・ノルウェー・英国での勤務。日本語・英語。"],
-              ["テクノロジー", "Next.js、React、AIを活用したコーヒー向けWebツール開発。"]
+              ["焙煎・品質管理", "Diedrichでの本焙煎、IKAWA・ROESTでのサンプル焙煎、カッピングとプロファイル調整。Cropsterの使用経験あり。"],
+              ["店舗・焙煎所の運営", "抽出指導、新人教育、生豆・焙煎豆の在庫管理、卸先・通販向けの出荷。"],
+              ["法人営業・英語での商談", "顧客の選定、製品デモ、見積・請求、最低発注数量や納期、支払条件の交渉。"],
+              ["開発・AI活用", "Next.jsとReactで抽出や焙煎のツールを開発。営業先の整理や英文提案の作成にもAIを活用。"]
             ] : [
-              ["Coffee expertise", "Roasting, quality control, cupping and brewing. Experience with Diedrich, IKAWA and Cropster."],
-              ["Business development", "B2B sales, wholesale, UK market development and client relationships."],
-              ["International experience", "Work experience in Japan, Australia, Norway and the UK. Japanese and English."],
-              ["Technology", "Next.js, React and AI-assisted coffee web tool development."]
+              ["Roasting & quality control", "Production roasting on a Diedrich, sample roasting on IKAWA and ROEST machines, cupping and profile adjustments. Experience with Cropster."],
+              ["Café & roastery operations", "Barista training, green and roasted coffee inventory, and fulfilment for wholesale and online orders."],
+              ["B2B sales in English", "Prospecting, product demos, quotes and invoices, and negotiations on minimum orders, delivery and payment terms."],
+              ["Software & AI", "I build brewing and roasting tools with Next.js and React, and use AI to organise prospect lists and draft proposals in English."]
             ]).map(([title, description]) => <div key={title} className="p-5 rounded-xl border border-white/10 bg-white/5"><h4 className="text-white font-medium mb-3">{title}</h4><p className="text-sm text-neutral-400 leading-relaxed">{description}</p></div>)}
           </div>
         </div>

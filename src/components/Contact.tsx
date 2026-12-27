@@ -77,7 +77,7 @@ const Contact = () => {
         <div className="flex flex-col md:flex-row items-center justify-center gap-4 w-full">
           {/* LinkedIn */}
           <a 
-            href="https://www.linkedin.com/in/masakikono19931015/"
+            href="https://www.linkedin.com/in/konomasaki/"
             target="_blank"
             rel="noopener noreferrer"
             className="group relative overflow-hidden bg-white text-black px-6 py-4 rounded-sm flex items-center justify-center gap-3 w-full md:w-auto min-w-[180px] border border-white transition-transform hover:-translate-y-1"

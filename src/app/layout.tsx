@@ -35,7 +35,7 @@ const jsonLd = {
   workLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressCountry: "JP" } },
   sameAs: [
     "https://github.com/masakikono",
-    "https://www.linkedin.com/in/masakikono19931015/",
+    "https://www.linkedin.com/in/konomasaki/",
     "https://www.instagram.com/masaki_kono_3.0/",
     "https://note.com/masaki_19931015",
     "https://substack.com/@masakikono",

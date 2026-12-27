@@ -10,9 +10,9 @@ export default function Journey() {
   const [activeIndex, setActiveIndex] = useState(0);
 
   const getIcon = (role: string) => {
-    if (role.includes("Barista")) return <Coffee className="w-5 h-5" />;
-    if (role.includes("Sales") || role.includes("Engineer")) return <Briefcase className="w-5 h-5" />;
-    if (role.includes("University")) return <GraduationCap className="w-5 h-5" />;
+    if (role.includes("Barista") || role.includes("バリスタ")) return <Coffee className="w-5 h-5" />;
+    if (role.includes("Sales") || role.includes("営業")) return <Briefcase className="w-5 h-5" />;
+    if (role.includes("University") || role.includes("大学")) return <GraduationCap className="w-5 h-5" />;
     return <MapPin className="w-5 h-5" />;
   };
 
@@ -147,7 +147,7 @@ export default function Journey() {
                       <MapPin className="w-3 h-3" />
                       {item.location}
                     </div>
-                    <p className="text-base text-neutral-400 font-light leading-relaxed max-w-lg">
+                    <p className="whitespace-pre-line text-base text-neutral-400 font-light leading-relaxed max-w-lg">
                       {item.description}
                     </p>
                   </div>

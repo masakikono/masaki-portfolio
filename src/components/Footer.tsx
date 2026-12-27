@@ -33,7 +33,7 @@ const Footer = () => {
             <InstagramIcon className="w-5 h-5" />
             <span className="sr-only">Instagram</span>
           </a>
-          <a href="https://www.linkedin.com/in/masakikono19931015/" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
+          <a href="https://www.linkedin.com/in/konomasaki/" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">
             <LinkedInIcon className="w-5 h-5" />
             <span className="sr-only">LinkedIn</span>
           </a>

@@ -13,21 +13,17 @@ export const translations = {
     hero: {
       title: "MASAKI KONO",
       subtitle: "Coffee · Business · Technology",
-      tagline: "Specialty Coffee, Strategic Sales, and AI Innovation.",
-      valueProp: "ロンドン仕込みのホスピタリティと、AIを活用した戦略設計。珈琲と技術を横断し、価値を創造する。",
+      tagline: "焙煎・法人営業・ツール開発",
+      valueProp: "4か国でコーヒーの抽出と焙煎に携わってきました。日本のコーヒー器具ブランド初の英国卸売受注を獲得し、焙煎や抽出に役立つツールも作っています。",
       scroll: "SCROLL"
     },
     about: {
       title: "IDENTITY",
-      content: `Coffee × AI × 旅人。世界各国のカフェシーンで培った技術と、AIによる業務効率化・戦略立案を武器にする「旅するコーヒーマン」。
-
-単なるバリスタやエンジニアの枠を超え、農園から一杯のカップ、そしてデジタルプロダクトの設計まで、一貫した思想で「プロセス」をデザインします。
-
-「やってみないとわからない」という実体験至上主義を胸に、世界のどこかで今日も、最高の一杯と新しい解決策を追求しています。`
+      content: "日本ストライカーで3年間、医療機器の法人営業を担当しました。医師や看護師に製品の使い方を聞き、現場に合う提案を考える。今も、そこが私の仕事の出発点です。\n\n東京、メルボルン、オスロ、ロンドンで約6年半、コーヒーの抽出から新人教育、焙煎、品質管理まで経験しました。英国では抽出デモを通じてドリッパーの使い勝手を伝え、BEANDY初の英国卸売受注につなげました。\n\n焙煎の記録をもっと手軽に読み取れたら。そんな現場での疑問から、焙煎曲線の画像を解析するツールを試作しています。"
     },
     work: {
       title: "CASE STUDIES",
-      subtitle: "コーヒー現場の課題を、エンジニアリングで解決した実例。",
+      subtitle: "焙煎記録の分析や抽出の調整を支えるツールと、その開発過程を紹介します。",
       projects: {
         artera: {
           name: "ARTERA Strategist",
@@ -58,40 +54,40 @@ export const translations = {
       title: "CAREER JOURNEY",
       items: [
         {
-          year: "2025 - 2026.10",
+          year: "2025.02 – 2026.10",
           location: "London, UK",
-          role: "Senior Barista & Roaster",
-          description: "Old Spike、la tostadora などで勤務し、焙煎・抽出・品質管理を経験。BEANDYの代理店営業として英国市場を開拓し、英国初の卸売成約を実現。2026年10月に日本へ帰国。"
+          role: "焙煎・バリスタ・英国市場開拓",
+          description: "Old Spike Roastery（2025年2〜8月）を経て、La Tostadora（2025年8月〜2026年10月）でDiedrich（12kg）を使い、週約450kgを焙煎。IKAWAでサンプルを焙煎し、カッピングの結果を焙煎プロファイルに反映しました。生豆・焙煎豆の在庫管理と出荷を担当し、Glass Coffee（2025年11月〜2026年9月）でもバリスタを兼務しました。\n\n2026年4〜10月は、業務委託でBEANDYの英国市場を開拓。約40社に計100回以上アプローチし、抽出デモから英語での条件交渉まで担当。開始から3か月以内に同ブランド初の英国卸売受注を獲得し、10月に帰国しました。"
         },
         {
-          year: "2024",
+          year: "2024.01 – 2024.12",
           location: "Oslo, Norway",
-          role: "Barista",
-          description: "Supreme Roastworks 及び Fuglen にてバリスタとして勤務。北欧の浅煎り文化の聖地で研鑽を積み、独自の抽出哲学を深める。豆のポテンシャルを最大限に引き出すためのウォータープロファイルや精密な温度管理など、科学的アプローチによる抽出理論を体得。"
+          role: "バリスタ・焙煎アシスタント",
+          description: "Supreme Roastworksで浅煎りの抽出と品質管理を学びました。3月からはFuglen Coffee Roastersを兼務し、Probatでの本焙煎補助とROESTでのサンプル焙煎を担当しました。"
         },
         {
-          year: "2022",
+          year: "2022.09 – 2023.07",
           location: "Melbourne, Australia",
-          role: "Barista",
-          description: "Axil Coffee Roasters にて勤務。世界最高峰のカフェ文化の中で、秒単位の調整が求められる高密度なサービスを経験。スピードとクオリティを極限まで両立させる技術とともに、多様なバックグラウンドを持つ顧客へのホスピタリティの本質を学びました。"
+          role: "バリスタ・トレーナー",
+          description: "Axil Coffee Roastersで、1日に数百杯を提供する店舗の抽出と新人教育を担当。複数の店舗で、それぞれの作業手順に合わせてチームを支えました。"
         },
         {
-          year: "2019 - 2022",
+          year: "2019.12 – 2022.08",
           location: "Tokyo, Japan",
-          role: "Barista / Trainer",
-          description: "スターバックス リザーブ ロースタリー東京でバリスタ・トレーナーとして勤務。初年度は週末勤務と平日のエンジニア業務を兼務し、その後コーヒー業務に専念。"
+          role: "バリスタ・トレーナー",
+          description: "スターバックス リザーブ ロースタリー 東京で抽出、ラテアート、新人教育を担当。店舗全体で1日最大約1,500杯を提供する環境で、チームの抽出品質をそろえる指導に取り組みました。入社から約1年間は、平日はエンジニアとして働き、土日は同店でバリスタを務めました。"
         },
         {
-          year: "2016 - 2019",
+          year: "2016.04 – 2019.03",
           location: "Tokyo, Japan",
-          role: "Foreign Manufacturer Sales",
-          description: "医療機器系外資メーカーでの営業経験。複雑な交渉サイクルやステークホルダーマネジメントを担当し、BtoBセールスの基盤を構築。この時代に培ったヒアリング能力とホスピタリティが、現在のエンジニアリングやバリスタとしてのクライアントワークにおける「顧客課題の解像度の高さ」に直結しています。"
+          role: "医療機器の法人営業",
+          description: "日本ストライカーで千葉県内の病院を中心に約20施設を担当。医師・看護師に聞いた課題をもとに人工関節や手術用機器を提案し、購買部門や販売代理店との価格交渉から導入後のフォローまで担いました。"
         },
         {
           year: "〜 2016",
           location: "Japan",
-          role: "University / Walking across Japan",
-          description: "大学時代、徒歩での日本縦断を完遂。「やってみないとわからない」という実体験至上主義の精神を確立。"
+          role: "大学時代・徒歩で日本縦断",
+          description: "大学時代、徒歩での日本縦断を完遂。"
         }
       ]
     },
@@ -199,24 +195,24 @@ export const translations = {
     hero: {
       title: "MASAKI KONO",
       subtitle: "Coffee · Business · Technology",
-      tagline: "Specialty Coffee. Strategic Sales. AI Innovation.",
-      valueProp: "Bridging world-class hospitality and AI-driven architecture. Designing premium experiences that transcend physical and digital boundaries.",
+      tagline: "Roasting, B2B sales and software development",
+      valueProp: "I’ve worked in specialty coffee across four countries, helped a Japanese coffee equipment brand win its first UK wholesale order and built tools for roasters and baristas.",
       scroll: "SCROLL"
     },
     about: {
       title: "IDENTITY",
-      content: "Coffee. AI. Global Nomad. Operating at the intersection of specialty coffee and software engineering. I transcend the traditional boundaries of a barista or developer—architecting processes from farm to cup, and from concept to digital product. Driven by a 'practical experience first' ethos, I pursue the perfect pour and innovative solutions wherever my journey takes me."
+      content: "I spent three years selling medical devices at Stryker Japan. I learned to start each conversation by asking doctors and nurses how they used the equipment. I still start there.\n\nOver roughly six and a half years in specialty coffee, I brewed coffee, trained baristas and roasted beans in Tokyo, Melbourne, Oslo and London. In the UK, I showed buyers how BEANDY’s dripper worked by brewing coffee for them. Those demos helped me secure the brand’s first UK wholesale order.\n\nI also build tools for the tasks I know from the roastery. My prototype reads data from screenshots of roast curves so roasters can spend less time entering figures by hand."
     },
     work: {
       title: "CASE STUDIES",
-      subtitle: "Real-world coffee problems, solved with engineering.",
+      subtitle: "Tools I’ve built to help roasters review batches and baristas adjust their brews.",
       projects: {
         artera: {
           name: "ARTERA Strategist",
           role: "Frontend Developer (Next.js / AI Integration)",
-          problem: "Coffee roast data analysis was manual and cumbersome, making it time-consuming to recreate high-reproducibility profiles.",
-          solution: "Implemented an image analysis function utilizing Vision AI. Built a dashboard that automatically extracts numerical data from screenshots of roasting charts and provides AI-driven improvement suggestions.",
-          result: "A prototype designed to streamline roast data entry and analysis. Quantitative impact has not been verified."
+          problem: "Manually copying data from roast charts made it hard to compare batches.",
+          solution: "I built a dashboard that uses computer vision to extract data from roast charts and AI to suggest profile adjustments.",
+          result: "The prototype works with screenshots. I haven’t measured time savings or accuracy yet."
         }
       },
       otherProjects: [
@@ -240,40 +236,40 @@ export const translations = {
       title: "CAREER JOURNEY",
       items: [
         {
-          year: "2025 - 2026.10",
+          year: "2025.02 – 2026.10",
           location: "London, UK",
-          role: "Senior Barista & Roaster",
-          description: "Worked at Old Spike and la tostadora in London, gaining experience in roasting, brewing and quality control. Developed the UK market for BEANDY as a sales agent and secured its first UK wholesale order. Returned to Japan in October 2026."
+          role: "Roaster, Barista & UK Sales",
+          description: "After working at Old Spike Roastery (Feb–Aug 2025), I roasted about 450 kg a week on a 12 kg Diedrich at La Tostadora (Aug 2025–Oct 2026). I sample-roasted on an IKAWA, adjusted profiles after cupping and managed green and roasted coffee stock and dispatch. I also worked shifts at Glass Coffee (Nov 2025–Sep 2026).\n\nFrom April to October 2026, I represented BEANDY in the UK on contract. My outreach included over 100 interactions with around 40 businesses. I demonstrated the dripper and negotiated terms in English. I secured the brand’s first UK wholesale order within three months and returned to Japan in October."
         },
         {
-          year: "2024",
+          year: "2024.01 – 2024.12",
           location: "Oslo, Norway",
-          role: "Barista",
-          description: "Worked at Supreme Roastworks and Fuglen. Refined my craft in the spiritual home of Nordic light roast culture. Gained expertise in scientific extraction theories, including water profiling and precision temperature management, to maximize bean potential."
+          role: "Barista & Assistant Roaster",
+          description: "At Supreme Roastworks, I studied light-roast brewing and quality control. In March I also joined Fuglen Coffee Roasters, where I assisted with production roasts on a Probat and roasted samples on a ROEST."
         },
         {
-          year: "2022",
+          year: "2022.09 – 2023.07",
           location: "Melbourne, Australia",
-          role: "Barista",
-          description: "Worked at Axil Coffee Roasters. Experienced high-density service requiring second-by-second adjustments in the world's most sophisticated coffee culture. Learned the essence of hospitality for diverse backgrounds while mastering the balance of extreme speed and quality."
+          role: "Barista & Trainer",
+          description: "At Axil Coffee Roasters, I trained new baristas and worked across several cafés, adapting to different workflows in stores serving hundreds of drinks a day."
         },
         {
-          year: "2019 - 2022",
+          year: "2019.12 – 2022.08",
           location: "Tokyo, Japan",
-          role: "Barista / Trainer",
-          description: "Worked at Starbucks Reserve Roastery Tokyo as a barista and trainer. Combined weekend barista work with weekday engineering work during the first year before moving into coffee full-time."
+          role: "Barista & Trainer",
+          description: "At Starbucks Reserve Roastery Tokyo, I trained new baristas in brewing and latte art, helping the team maintain consistent quality as the store served up to 1,500 drinks a day. For about my first year there, I worked as an engineer on weekdays and as a barista at the roastery on weekends."
         },
         {
-          year: "2016 - 2019",
+          year: "2016.04 – 2019.03",
           location: "Tokyo, Japan",
-          role: "Global Medical Device Sales",
-          description: "Sales executive for an international medical device manufacturer. Managed complex negotiation cycles and stakeholder relationships, building a strong foundation in B2B sales. The deep listening skills and hospitality cultivated during this period stand at the core of my current client work as an engineer and barista, enabling high-resolution understanding of client problems."
+          role: "Medical Device Sales",
+          description: "At Stryker Japan, I managed around 20 accounts, mainly hospitals in Chiba. I worked with doctors and nurses to select joint implants and surgical tools, negotiated pricing with procurement teams and distributors, and supported customers after purchase."
         },
         {
           year: "Until 2016",
           location: "Japan",
-          role: "University / Walking across Japan",
-          description: "Completed a walking traverse of Japan during university. Established the 'practical experience first' mindset."
+          role: "University & Walking Across Japan",
+          description: "I walked the length of Japan while at university."
         }
       ]
     },

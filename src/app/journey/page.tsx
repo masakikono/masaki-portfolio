@@ -3,7 +3,7 @@ import Journey from "@/components/Journey";
 
 export const metadata = {
   title: "Career Journey",
-  description: "Masaki Kono's career across Tokyo, Melbourne, Oslo, and London — from B2B medical device sales to senior barista, roaster, and AI developer.",
+  description: "Masaki Kono's career across Tokyo, Melbourne, Oslo, and London — from B2B medical device sales to specialty coffee roasting, UK wholesale sales and tool development.",
 };
 
 export default function JourneyPage() {
