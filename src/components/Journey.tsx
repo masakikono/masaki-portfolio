@@ -47,7 +47,7 @@ export default function Journey() {
       <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-8 lg:gap-16 items-start">
         
         {/* Left: Map Visual (Simplified SVG) */}
-        <div className="w-full lg:w-1/2 relative lg:sticky top-24 lg:top-32 h-auto pt-0 pb-8 lg:h-[60vh] flex flex-col items-center justify-center z-0">
+        <div className="w-full lg:w-1/2 relative lg:sticky lg:top-32 h-auto pt-0 lg:pb-8 lg:min-h-[60vh] flex flex-col items-center justify-center z-0">
           <div className="relative w-full max-w-[280px] lg:max-w-[400px] aspect-square mx-auto rounded-full border border-white/5 bg-navy-900/10 flex items-center justify-center overflow-visible">
              <motion.div
               initial={{ opacity: 0 }}
@@ -99,20 +99,16 @@ export default function Journey() {
              </div>
           </div>
           
-          <div className="absolute bottom-[-20px] lg:bottom-4 left-0 lg:left-4 text-center lg:text-left w-full lg:w-auto">
-            <h3 className="text-lg lg:text-xl font-light tracking-[0.2em] text-white/80">{t.journey.title}</h3>
+          <div className="mt-6 text-center lg:text-left w-full lg:pl-4">
+            <h2 className="text-lg lg:text-xl font-light tracking-[0.2em] text-white/80">{t.journey.title}</h2>
             <p className="text-[10px] lg:text-xs tracking-widest text-white/30 uppercase mt-2">Connecting the dots across continents</p>
           </div>
         </div>
 
         {/* Right: Vertical Timeline */}
         <div className="w-full lg:w-1/2 py-10 lg:py-20 pb-40 lg:pb-64 relative z-10">
-          <h2 className="text-xs font-medium mb-12 tracking-[0.3em] uppercase text-white/40 lg:hidden text-center">
-            Career Timeline
-          </h2>
-
           <div className="relative border-l border-white/10 ml-4 lg:ml-0 pl-8 lg:pl-10 space-y-24 lg:space-y-32">
-            {t.journey.items.map((item: any, index: number) => {
+            {t.journey.items.map((item, index) => {
               const isActive = activeIndex === index;
               
               return (
@@ -137,20 +133,28 @@ export default function Journey() {
                     </div>
 
                     <div className="flex flex-col gap-2">
-                    <span className={`text-xs font-semibold tracking-[0.2em] uppercase transition-colors duration-500 ${isActive ? 'text-[#daa520]' : 'text-white/30'}`}>
-                      {item.year}
-                    </span>
-                    <div className="flex items-center gap-3">
-                      <h4 className="text-2xl font-light tracking-tight text-white">{item.role}</h4>
+                      <span className={`text-xs font-semibold tracking-[0.2em] uppercase transition-colors duration-500 ${isActive ? 'text-[#daa520]' : 'text-white/50'}`}>
+                        {item.year}
+                      </span>
+                      <h3 className="flex flex-col gap-2 font-light">
+                        <span className="text-2xl leading-snug tracking-tight text-white text-balance">
+                          {item.companies ? item.companies.map((company, i) => (
+                            <span key={company} className="block sm:inline">
+                              {i > 0 && <span className="hidden sm:inline text-white/50"> / </span>}
+                              {company}
+                            </span>
+                          )) : item.role}
+                        </span>
+                        <span className="flex items-center gap-2 text-sm text-white/60 tracking-wider">
+                          <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                          {item.place}
+                        </span>
+                      </h3>
+                      {item.companies && <p className="mt-2 text-base font-medium text-[#daa520]">{item.role}</p>}
+                      <p className="whitespace-pre-line text-base text-neutral-400 font-light leading-relaxed max-w-lg">
+                        {item.description}
+                      </p>
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-white/40 tracking-wider mb-4">
-                      <MapPin className="w-3 h-3" />
-                      {item.location}
-                    </div>
-                    <p className="whitespace-pre-line text-base text-neutral-400 font-light leading-relaxed max-w-lg">
-                      {item.description}
-                    </p>
-                  </div>
                   </motion.div>
                 </motion.div>
               );

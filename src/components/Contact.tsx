@@ -1,79 +1,22 @@
-// @ts-nocheck
-/* eslint-disable */
 "use client";
 
-import React, { useState } from "react";
-import { motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
-import { Calendar, Download, Mail } from "lucide-react";
-import { PopupModal } from "react-calendly";
+import { Mail } from "lucide-react";
+import { emailHref, recipient } from "@/lib/inquiry";
 
 const Contact = () => {
-  const { t, lang } = useLanguage();
-  const ja = lang === "ja";
-  const [subject, setSubject] = useState("");
-  React.useEffect(() => { if (new URLSearchParams(window.location.search).get("service") === "portrait") setSubject(ja ? "ポートレート撮影のご依頼" : "Portrait photography request"); }, [ja]);
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
-  const [isCalendlyOpen, setIsCalendlyOpen] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setStatus("submitting");
-
-    const formData = new FormData(e.currentTarget);
-    const data = Object.fromEntries(formData);
-
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(data),
-      });
-
-      const result = await response.json();
-      if (response.ok && result.success === true) { setStatus("success"); } 
-      else { setStatus("error"); }
-    } catch (error) {
-      setStatus("error");
-    }
-  };
-
-  const contactData = t.contact as any;
+  const { t } = useLanguage();
+  const contactData = t.contact;
 
   return (
     <section id="contact" className="py-40 px-6 max-w-5xl mx-auto flex flex-col items-center justify-center text-center mt-12">
-      <h2 className="text-3xl lg:text-5xl mb-6 text-white">{contactData.title}</h2>
+      <h1 className="text-3xl lg:text-5xl mb-6 text-white">{contactData.title}</h1>
       <p className="text-base md:text-lg font-light text-neutral-400 max-w-2xl mb-16 leading-relaxed">
         {contactData.content}
       </p>
 
       {/* Contact Options */}
-      <div className="w-full max-w-3xl border border-white/10 bg-white/5 rounded-2xl p-8 md:p-12 backdrop-blur-sm mx-auto mb-24 flex flex-col items-center">
-        <p className="text-sm font-light text-neutral-400 mb-8 leading-relaxed text-center">
-          {ja ? "コンサルティングやカジュアル面談は、カレンダーから直接ご予約いただけます。" : "Book a consultation or discovery call directly using the calendar below."}
-        </p>
-
-        {/* Primary CTA: Book a Meeting (Google Calendar) */}
-        <a 
-          href="https://calendar.app.google/ekrsVZwBTgKx9YnV8"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group relative overflow-hidden bg-[#daa520] text-[#050a15] px-8 py-5 rounded-sm flex items-center justify-center gap-3 w-full max-w-sm mb-12 transition-transform hover:-translate-y-1 hover:shadow-[0_0_20px_rgba(218,165,32,0.4)]"
-        >
-          <div className="absolute inset-0 bg-white transform -translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out" />
-          <Calendar className="w-5 h-5 relative z-10 text-[#050a15] transition-colors duration-300" />
-          <span className="text-[12px] font-bold tracking-[0.2em] uppercase relative z-10 text-[#050a15] transition-colors duration-300">
-            BOOK A MEETING
-          </span>
-        </a>
-
-        {/* Divider */}
-        <div className="w-full h-px bg-white/10 mb-10 relative flex justify-center">
-          <span className="absolute top-1/2 transform -translate-y-1/2 bg-[#0a1525] px-4 text-[10px] tracking-widest text-neutral-500 uppercase">
-            Or Contact Via
-          </span>
-        </div>
-
+      <div className="w-full max-w-3xl border border-white/10 bg-white/5 rounded-2xl p-8 md:p-12 backdrop-blur-sm mx-auto flex flex-col items-center">
         <div className="flex flex-col md:flex-row items-center justify-center gap-4 w-full">
           {/* LinkedIn */}
           <a 
@@ -91,7 +34,7 @@ const Contact = () => {
 
           {/* Email */}
           <a
-            href="mailto:masaki19931015@gmail.com"
+            href={emailHref}
             className="group relative overflow-hidden bg-transparent text-white px-6 py-4 rounded-sm flex items-center justify-center gap-3 w-full md:w-auto min-w-[180px] border border-white/20 transition-all hover:border-white hover:-translate-y-1"
           >
             <div className="absolute inset-0 bg-white transform translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-in-out" />
@@ -115,20 +58,7 @@ const Contact = () => {
             </span>
           </a>
         </div>
-      </div>
-      <div id="inquiry" className="w-full max-w-3xl scroll-mt-24 text-left border border-white/10 rounded-2xl p-6 md:p-10">
-        <h3 className="text-2xl text-white mb-4">{ja ? "お問い合わせ" : "Send an inquiry"}</h3>
-        <a className="text-[#daa520] break-all underline" href="mailto:masaki19931015@gmail.com">masaki19931015@gmail.com</a>
-        <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
-          <label>{ja ? "お名前" : "Name"}<input required name="name" maxLength={100} autoComplete="name" className="block w-full rounded-lg p-3 mt-1 bg-white/5 border border-white/20" /></label>
-          <label>{ja ? "メールアドレス" : "Email"}<input required type="email" name="email" maxLength={254} autoComplete="email" className="block w-full rounded-lg p-3 mt-1 bg-white/5 border border-white/20" /></label>
-          <label>{ja ? "件名" : "Subject"}<input required name="subject" value={subject} onChange={e => setSubject(e.target.value)} maxLength={200} className="block w-full rounded-lg p-3 mt-1 bg-white/5 border border-white/20" /></label>
-          <label>{ja ? "ご相談内容" : "Message"}<textarea required name="message" rows={5} maxLength={5000} className="block w-full rounded-lg p-3 mt-1 bg-white/5 border border-white/20" /></label>
-          <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" hidden />
-          <p className="text-xs text-neutral-400">{ja ? "入力情報はお問い合わせへの返信に使用し、送信処理にはWeb3Formsを利用します。" : "Your information is used to respond to your inquiry. Submission is processed by Web3Forms."}</p>
-          <button disabled={status === "submitting"} className="bg-[#daa520] text-[#050a15] rounded-lg py-4 font-semibold disabled:opacity-50">{status === "submitting" ? (ja ? "送信中" : "Sending") : (ja ? "送信する" : "Send inquiry")}</button>
-          <p role="status" className="text-sm text-neutral-300">{status === "success" ? (ja ? "送信しました。" : "Your inquiry was sent.") : status === "error" ? (ja ? "送信できませんでした。上記メールアドレスへ直接ご連絡ください。" : "Unable to send. Please email me directly using the address above.") : ""}</p>
-        </form>
+        <p className="mt-5 select-all break-all text-sm text-neutral-400">{recipient}</p>
       </div>
     </section>
   );

@@ -4,11 +4,11 @@ import React from "react";
 import ProductCard from "@/components/ProductCard";
 import { useLanguage } from "@/context/LanguageContext";
 import { motion } from "framer-motion";
-import { Globe, Calendar, MessageCircle } from "lucide-react";
+import { Globe } from "lucide-react";
 
 export default function ProductsPage() {
   const { t } = useLanguage();
-  const productsData = t.products as any;
+  const productsData = t.products;
 
   if (!productsData || !productsData.items) return null;
 
@@ -48,30 +48,11 @@ export default function ProductsPage() {
         </section>
 
         {/* Product Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-12 max-w-5xl mx-auto mb-40">
-          {productsData.items.map((product: any) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-12 max-w-5xl mx-auto">
+          {productsData.items.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
-
-        {/* Trust/Feature Section */}
-        {Array.isArray(productsData.features) && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 border-t border-white/5 pt-24 max-w-6xl mx-auto">
-            {productsData.features.map((feature: any, index: number) => {
-              const icons = [Globe, Calendar, MessageCircle];
-              const Icon = icons[index % icons.length];
-              return (
-                <div key={index} className="flex flex-col items-center text-center">
-                  <div className="p-4 rounded-2xl bg-white/5 mb-6">
-                    <Icon className="w-8 h-8 text-[#daa520]" />
-                  </div>
-                  <h4 className="text-white font-semibold mb-3 tracking-widest text-xs uppercase">{feature.title}</h4>
-                  <p className="text-sm text-neutral-500 font-light">{feature.description}</p>
-                </div>
-              );
-            })}
-          </div>
-        )}
       </div>
     </main>
   );

@@ -1,11 +1,15 @@
-export const metadata = {
+import { notFound } from "next/navigation";
+import { showServices } from "@/lib/services";
+
+export const metadata = showServices ? {
   title: "Services",
   description:
-    "Personal services by Masaki Kono — portrait photography and working holiday / migration consulting, grounded in real experience across four countries.",
-};
+    "Explore AI-assisted website design for cafés and roasters, or book a 30-minute consultation with Masaki Kono about working abroad.",
+} : {};
 
 export default function ProductsLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  if (!showServices) notFound();
   return children;
 }

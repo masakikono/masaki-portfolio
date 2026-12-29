@@ -69,34 +69,6 @@ export default function ResumePage() {
               ))}
             </div>
           </section>
-
-          {/* Projects */}
-          <section className="mb-10 text-black">
-            <h3 className="text-lg font-bold uppercase tracking-widest border-b border-neutral-300 pb-2 mb-4 text-black">{lang === "ja" ? "主なプロジェクト" : "Selected Projects"}</h3>
-            <div className="space-y-8">
-              <div className="break-inside-avoid flex flex-col md:flex-row md:gap-8">
-                <div className="w-full md:w-1/4 flex-shrink-0 text-sm font-bold text-neutral-600 mb-1 md:mb-0">
-                  2026
-                </div>
-                <div className="w-full md:w-3/4">
-                  <h4 className="text-base font-bold text-black">{(t.work as any).projects?.artera?.name || "ARTERA Strategist"}</h4>
-                  <div className="text-xs font-bold tracking-widest text-neutral-500 mb-4 uppercase">{(t.work as any).projects?.artera?.role || "Frontend Developer"}</div>
-                  
-                  <div className="space-y-3">
-                    <p className="whitespace-pre-line text-sm text-black leading-relaxed font-medium">
-                      <strong className="text-neutral-700">{lang === "ja" ? "課題" : "Problem:"}</strong> {(t.work as any).projects?.artera?.problem}
-                    </p>
-                    <p className="whitespace-pre-line text-sm text-black leading-relaxed font-medium">
-                      <strong className="text-neutral-700">{lang === "ja" ? "解決策" : "Solution:"}</strong> {(t.work as any).projects?.artera?.solution}
-                    </p>
-                    <p className="whitespace-pre-line text-sm text-black leading-relaxed font-medium">
-                      <strong className="text-neutral-700">{lang === "ja" ? "検証状況" : "Result:"}</strong> {(t.work as any).projects?.artera?.result}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
         </div>
       </div>
     </div>

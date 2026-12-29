@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import { showServices } from "@/lib/services";
 import Link from 'next/link';
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -13,7 +14,7 @@ const Header = () => {
     { label: t.nav.journey, href: "/journey" },
     { label: t.nav.tools, href: "/coffee-tools" },
     { label: t.nav.portfolio, href: "/portfolio" },
-    { label: t.nav.products as string, href: "/products" },
+    ...(showServices ? [{ label: t.nav.products, href: "/products" }] : []),
     { label: t.nav.insights as string, href: "/insights" },
     { label: t.nav.contact, href: "/contact" },
   ];

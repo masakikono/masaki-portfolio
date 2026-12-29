@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
 import { motion, useScroll, useTransform } from "framer-motion";
 
-const GalleryItem = ({ img, index, onOpen }: { img: any, index: number, onOpen: () => void }) => {
+const GalleryItem = ({ img, index, onOpen }: { img: { src: string; alt: string; position: string; height: string }, index: number, onOpen: () => void }) => {
   const { scrollYProgress } = useScroll();
   const [isMobile, setIsMobile] = React.useState(true);
   
@@ -65,9 +65,9 @@ const Gallery = () => {
         className="text-center mb-32"
       >
         <span className="text-[10px] font-bold tracking-[0.8em] uppercase text-[#daa520] mb-6 block">Life & Travel</span>
-        <h2 className="text-4xl md:text-6xl font-light text-white tracking-tight uppercase">
+        <h1 className="text-4xl md:text-6xl font-light text-white tracking-tight uppercase">
           Gallery
-        </h2>
+        </h1>
       </motion.div>
       
       <div className="columns-1 sm:columns-2 lg:columns-3 gap-10 space-y-10">
