@@ -14,9 +14,19 @@ export const translations = {
     },
     hero: {
       title: "MASAKI KONO",
-      subtitle: "Coffee · Business · Technology",
+      subtitle: "コーヒーの専門性、グローバルな経験、ビジネスの視点。",
       tagline: "焙煎・法人営業・ツール開発",
-      valueProp: "4か国でコーヒーの抽出と焙煎に携わってきました。日本のコーヒー器具ブランド初の英国卸売受注を獲得し、焙煎や抽出に役立つツールも作っています。",
+      valueProp: "日本・オーストラリア・ノルウェー・英国で培ったコーヒーの専門性と法人営業・AI活用の経験を生かし、品質向上や事業の成長に取り組んでいます。",
+      careerCta: "キャリアを見る",
+      toolsCta: "コーヒーツールを試す",
+      contactCta: "お問い合わせ",
+      highlightsTitle: "数字で見るキャリア",
+      highlights: [
+        { value: "4", unit: "か国", label: "就業経験", detail: "日本・豪州・ノルウェー・英国" },
+        { value: "865", unit: "点", label: "TOEICスコア", detail: "2026年11月受験" },
+        { value: "約20", unit: "施設", label: "法人営業で担当した病院", detail: "日本ストライカー" },
+        { value: "初", unit: "", label: "BEANDYの英国卸売受注", detail: "市場開拓開始から3か月以内" }
+      ],
       scroll: "SCROLL"
     },
     about: {
@@ -164,9 +174,19 @@ export const translations = {
     },
     hero: {
       title: "MASAKI KONO",
-      subtitle: "Coffee · Business · Technology",
+      subtitle: "Coffee Expertise. Global Experience. Business Mindset.",
       tagline: "Roasting, B2B sales and software development",
-      valueProp: "I’ve worked in specialty coffee across four countries, helped a Japanese coffee equipment brand win its first UK wholesale order and built tools for roasters and baristas.",
+      valueProp: "I bring together specialty coffee experience across Japan, Australia, Norway and the UK, B2B sales and AI-assisted development to improve coffee quality and support business growth.",
+      careerCta: "Explore My Career",
+      toolsCta: "Explore Coffee Tools",
+      contactCta: "Get in touch",
+      highlightsTitle: "Career in numbers",
+      highlights: [
+        { value: "4", unit: "countries", label: "International work experience", detail: "Japan · Australia · Norway · UK" },
+        { value: "865", unit: "", label: "TOEIC score", detail: "November 2026 test" },
+        { value: "~20", unit: "", label: "Hospital accounts managed", detail: "Stryker Japan" },
+        { value: "1st", unit: "", label: "BEANDY UK wholesale order", detail: "Within 3 months of starting UK outreach" }
+      ],
       scroll: "SCROLL"
     },
     about: {
