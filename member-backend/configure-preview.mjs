@@ -8,7 +8,14 @@ const base='https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(a
 const req=async(path,method='GET',body)=>{
  const r=await fetch(base+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
  const x=await r.json().catch(()=>null);
- if(!r.ok||!x?.success){const codes=(Array.isArray(x?.errors)?x.errors:[]).map(e=>e?.code).filter(Number.isInteger).join(',');throw Error('Cloudflare returned '+r.status+' for '+path+'; API error codes: '+(codes||'none'));}
+ if(!r.ok||!x?.success){
+  const errors=Array.isArray(x?.errors)?x.errors:[];
+  const codes=errors.map(e=>e?.code).filter(Number.isInteger).join(',');
+  // Only allow human-readable diagnostic words, never token-like strings or payload values.
+  const allowed=new Set('a an and are as at be been but by can cannot change changed configuration configure configured deployment deployments environment environments error existing fail false free has have in invalid is it limit limits must name no not of on only open option or paid pages plan preview production project required setting settings supported switch the this to true type update updated use using value variable variables was with worker workers usage model account token request body field fields enabled disabled functions api permission permissions compatibility date branch binding bindings secret text plain missing cannot unsupported either allowed must found failed set currently available unavailable'.split(' '));
+  const safe=errors.map(e=>String(e?.message??'').toLowerCase().split(/[^a-z]+/).filter(w=>allowed.has(w)).join(' ')).join('; ');
+  throw Error('Cloudflare '+method+' returned '+r.status+'; API codes: '+(codes||'none')+'; diagnostic: '+safe);
+ }
  return x.result;
 };
 if(process.env.GITHUB_REF!=='refs/heads/stork-members-test')throw Error('Not preview branch');
@@ -48,5 +55,8 @@ for(const subscription of subscriptions){
  if(desc.includes('worker')&&(Number(subscription.price)>0||/paid|standard|unbound|bundled/.test(desc)))throw Error('Paid Workers plan detected');
 }
 if(!existing.MEMBER_SESSION_KEY)expected.MEMBER_SESSION_KEY={type:'secret_text',value:randomBytes(32).toString('base64url')};
+console.log('Project read and free-plan guard passed.');
 await req(projectPath,'PATCH',{deployment_configs:{preview:{env_vars:expected,fail_open:false}}});
+const updated=await req(projectPath);
+if(updated.deployment_configs?.preview?.fail_open!==false)throw Error('Preview fail-closed setting not confirmed');
 console.log('Preview bindings configured; no production settings changed.');
