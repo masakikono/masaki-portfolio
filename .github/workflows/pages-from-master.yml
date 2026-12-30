@@ -2,7 +2,7 @@ name: Cloudflare Pages from master
 on:
   push:
     branches: [master]
-    paths-ignore: ['.github/workflows/pages-from-master.yml', 'docs/**', '**.md']
+    paths-ignore: ['docs/**', '**.md']
   workflow_dispatch:
 concurrency:
   group: pages-${{ github.ref }}
@@ -15,6 +15,7 @@ jobs:
     timeout-minutes: 12
     env:
       SITE_URL: https://masakikono-portfolio.pages.dev
+      NEXT_PUBLIC_MEMBER_MODE: live
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +40,7 @@ jobs:
           sed -i '1i export const dynamic = "force-static";' src/app/{robots,sitemap}.ts
           sed -i '/const \[subject, setSubject\]/,/^  const contactData =/ { /const contactData =/!d; }; /<form onSubmit={handleSubmit}/,/<\/form>/d' src/components/Contact.tsx
           find public -iname '*.pdf' -delete
+          node --test tests/member.test.mjs
           npm run build
           if grep -rIl 'masaki_kono_resume.pdf' out; then exit 1; fi
           if grep -qi '<form' out/contact.html; then exit 1; fi
@@ -56,6 +58,8 @@ jobs:
           test ! -e out/_worker.js
           test ! -e out/functions
           test ! -e out/api
+          node member-backend/package-worker.mjs production
+          test -s out/_worker.js
           grep -q "$SITE_URL" out/sitemap.xml
           grep -q "$SITE_URL" out/index.html
           find out -type f ! -name '*.js' ! -name '*.css' ! -name '*.txt' ! -name '*.html' | sort
@@ -76,6 +80,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: pages-static
@@ -83,11 +90,12 @@ jobs:
       - run: |
           test -s out/_headers
           test -s out/index.html
-          test ! -e out/_worker.js
+          test -s out/_worker.js
+          test -s out/_routes.json
           test ! -e out/functions
           npm install --ignore-scripts --no-fund --no-audit --prefix "$RUNNER_TEMP/deploy" wrangler@4.171.1
           "$RUNNER_TEMP/deploy/node_modules/.bin/wrangler" --version
-      - name: Publish static files only
+      - name: Publish production Pages after free-plan safety gate
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -97,4 +105,5 @@ jobs:
             echo "::error::Configure Pages credentials in cloudflare-production, then rerun this job."
             exit 1
           fi
+          node member-backend/configure-production.mjs
           "$RUNNER_TEMP/deploy/node_modules/.bin/wrangler" pages deploy out --project-name=masakikono-portfolio --branch=main --commit-hash="$GITHUB_SHA"
