@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { membersEnabled } from "@/lib/member/client";
 import { ArrowUpRight, BookOpen, Calculator, Coffee, Timer } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -41,6 +42,7 @@ export default function CoffeeTools() {
             {jp ? "抽出・焙煎・カッピングに使える無料ツール。ログイン不要。" : "Free tools for brewing, roasting and cupping. No sign-in required."}
           </p>
         </header>
+        {membersEnabled&&<div className="mb-8 p-5 md:p-7 rounded-2xl bg-[#0a1525] border border-[#daa520]/30 flex flex-col sm:flex-row gap-5 sm:items-center justify-between"><div><p className="text-[#daa520] text-xs tracking-widest mb-2">STORK COFFEE</p><h2 className="text-xl text-white">{jp?"自分だけのコーヒージャーナル":"Your personal coffee journal"}</h2><p className="text-neutral-400 text-sm mt-2">{jp?"ツールは無料・登録不要。会員なら記録を保存して見返せます。":"Tools remain free, no sign-in required. Members can save and revisit records."}</p></div><Link href="/members" className="shrink-0 bg-[#daa520] text-[#050a15] rounded-xl px-5 py-3 font-medium text-center text-sm">{jp?"マイページ / 無料会員":"My journal / Free account"}</Link></div>}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {tools.map(tool => {
             const Icon = tool.icon;

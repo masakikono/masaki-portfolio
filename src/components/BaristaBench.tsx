@@ -1,5 +1,6 @@
 "use client";
 
+import MemberSave from "@/components/MemberSave";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
@@ -142,6 +143,7 @@ const BaristaBench = () => {
                 </div>
               </div>
 
+              <MemberSave disabled={dose<=0||yield_amount<=0||tds<=0||tds>100||!Number.isFinite(ey)} entry={()=>({id:crypto.randomUUID(),kind:"ey",title:`EY ${ey.toFixed(2)}%`,payload:{dose,yield_amount,tds,ey,brewRatio}})}/>
               {/* Main Gauge Visual */}
               <div className="relative flex flex-col items-center justify-center py-10 lg:py-16">
                 <div className="relative w-64 h-64 lg:w-80 lg:h-80 flex items-center justify-center">

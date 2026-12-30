@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import MemberSave from "@/components/MemberSave";
 import { ArrowLeft, ArrowRight, Check, Coffee, RotateCcw, Sparkles } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -267,10 +268,11 @@ export default function BrewAdvisor() {
                 <article key={index} className="rounded-2xl bg-[#050a15] border border-white/10 p-5"><p className="text-[#daa520] text-xs mb-2">0{index + 1} / {say("次の一杯で試す", "TRY NEXT BREW")}</p><h3 className="text-lg mb-2">{tip.title}</h3><p className="text-sm leading-relaxed text-neutral-400">{tip.detail}</p></article>
               )}</div>
               <p className="text-xs text-neutral-400 mt-6">{say("まず一つだけ変えて、前の一杯と比較してください。味の言葉だけで原因は確定できません。", "Change one variable at a time and compare. Taste descriptions alone cannot prove the cause.")}</p>
+            <MemberSave entry={()=>({id:crypto.randomUUID(),kind:"brew",title:names[result.symptom][jp?0:1],payload:{note,dose,water,acidity,sweetness,bitterness,grind,result}})}/>
             </> : <div className="flex min-h-[300px] flex-col items-start justify-center text-neutral-400"><Sparkles size={30} strokeWidth={1} className="text-[#daa520] mb-6" /><h2 className="text-xl text-white mb-3">{say("次の一杯のヒント", "Your next-brew ideas")}</h2><p className="leading-relaxed text-sm max-w-xs">{say("味の感想を入力するか、近い味を選んで「改善案を見る」を押してください。", "Describe the cup or select a taste, then tap Get suggestions.")}</p></div>}
           </section>
         </div>
-        <p className="text-xs text-neutral-500 mt-8 max-w-3xl leading-relaxed">{say("味の表現から一般的な抽出調整を選ぶ簡易ツールです。AIによる味の測定や原因の確定は行いません。入力した内容は送信・保存しません。", "This simple guide maps taste descriptions to common brewing adjustments. It does not measure flavor or diagnose a cause. Your inputs are not sent or saved.")}{" "}<a href="https://sca.coffee/sca-news/25/issue-13/towards-a-new-brewing-chart-xpj8t" target="_blank" rel="noopener noreferrer" className="underline decoration-[#daa520] hover:text-white">{say("抽出の考え方（SCA）", "Brewing concepts (SCA)")}</a></p>
+        <p className="text-xs text-neutral-500 mt-8 max-w-3xl leading-relaxed">{say("味の表現から一般的な抽出調整を選ぶ簡易ツールです。AIによる味の測定や原因の確定は行いません。入力した内容は自動で送信・保存しません。", "This simple guide maps taste descriptions to common brewing adjustments. It does not measure flavor or diagnose a cause. Your inputs are not automatically sent or saved.")}{" "}<a href="https://sca.coffee/sca-news/25/issue-13/towards-a-new-brewing-chart-xpj8t" target="_blank" rel="noopener noreferrer" className="underline decoration-[#daa520] hover:text-white">{say("抽出の考え方（SCA）", "Brewing concepts (SCA)")}</a></p>
       </div>
     </main>
   );

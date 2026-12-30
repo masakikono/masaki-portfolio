@@ -1,4 +1,5 @@
 "use client";
+import MemberSave from "@/components/MemberSave";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ChangeEvent } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Plus, Download, Upload, Search, Pencil, Trash2, Copy, Check } from "lucide-react";
@@ -119,7 +120,7 @@ export default function CupJournal(){
         <div><p className="text-[#daa520] text-xs tracking-widest mb-3">CUPPING JOURNAL</p><h1 className="text-4xl md:text-5xl font-light tracking-tight">CUP JOURNAL</h1><p className="mt-4 text-neutral-300 leading-relaxed">{tr("CVAの記述評価と品質評価を分けて記録し、焙煎ごとに比較できます。","Record CVA descriptive and affective assessments separately, then compare tastings.")}</p></div>
         <button className={primary+" shrink-0"} disabled={!ready||problem} onClick={()=>begin()}><Plus size={18}/>{tr("新しい記録","New entry")}</button>
       </header>
-      <div className="mb-6 rounded-xl border border-[#daa520]/25 bg-[#daa520]/5 px-4 py-3 text-sm text-neutral-200 leading-relaxed">{tr("記録はこのブラウザ内に保存され、外部に送信されません。端末やCloudflare・Vercel間では同期しません。履歴を消す前にCSVでバックアップしてください。","Records stay in this browser and are not sent to a server. Devices and site domains do not sync. Export a CSV backup before clearing browser data.")}</div>
+      <div className="mb-6 rounded-xl border border-[#daa520]/25 bg-[#daa520]/5 px-4 py-3 text-sm text-neutral-200 leading-relaxed">{tr("記録はこのブラウザ内に保存され、会員保存を選ばない限り外部に送信されません。端末やCloudflare・Vercel間では同期しません。履歴を消す前にCSVでバックアップしてください。","Records stay in this browser unless you explicitly save to your member journal. Devices and site domains do not sync. Export a CSV backup before clearing browser data.")}</div>
       {problem&&<p role="alert" className="text-red-300 mb-4">{tr("保存データを読み込めません。上書きを避けるため編集を停止しています。","Stored data could not be read. Editing is disabled to prevent overwriting it.")}</p>}
       {feedback&&<div role={feedback.type==="error"?"alert":"status"} className={`mb-4 border rounded-lg p-3 text-sm ${feedback.type==="error"?"border-red-400/50 text-red-200":"border-emerald-400/40 text-emerald-200"}`}>{status}</div>}
       <nav aria-label={tr("カッピングメニュー","Journal views")} className="flex flex-wrap gap-2 mb-8 border-b border-white/10 pb-3">
@@ -167,6 +168,7 @@ export default function CupJournal(){
           <h3 className="mt-3 text-2xl font-light break-words">{r.coffee}</h3><p className="text-neutral-400 text-sm mt-1 break-words">{[r.lot,r.origin,r.process].filter(Boolean).join(" · ")||"—"}</p><p className="mt-4 text-neutral-200 break-words whitespace-pre-wrap">{r.flavor||r.retronasal||tr("香味未記録","No flavor notes")}</p>
           <div className="mt-4 grid grid-cols-3 gap-2 text-sm">{(["roastDate","batch"] as const).map(k=><div key={k}><p className="text-neutral-400">{label(k)}</p><p className="break-words mt-1">{display(r,k)}</p></div>)}<div><p className="text-neutral-400">CVA</p><p className="text-[#daa520] mt-1">{scoreText(r)}</p></div></div>
           <div className="mt-5 flex flex-wrap gap-2"><button className={btn} onClick={()=>setDetail(detail===r.id?null:r.id)}>{tr("詳細","Details")}</button><button className={btn} disabled={problem} onClick={()=>begin(r)}><Pencil size={15}/>{tr("編集","Edit")}</button><button className={btn} disabled={problem} onClick={()=>begin(r,true)}><Copy size={15}/>{tr("再記録","Repeat")}</button><button className={btn} disabled={problem} onClick={()=>setDeleteId(r.id)} aria-label={tr("削除","Delete")+" "+r.coffee}><Trash2 size={16}/></button></div>
+          <MemberSave entry={()=>({id:"c-"+r.id+"-"+r.updatedAt,kind:"cup",title:r.coffee,payload:r})}/>
           {deleteId===r.id&&<div className="mt-4 border border-red-400/40 rounded-lg p-3"><p className="text-sm">{tr("この記録を削除しますか？","Delete this record?")}</p><div className="flex gap-2 mt-2"><button className={btn+" !text-red-300"} onClick={()=>remove(r.id)}>{tr("削除する","Delete record")}</button><button className={btn} onClick={()=>setDeleteId(null)}>{tr("キャンセル","Cancel")}</button></div></div>}
           {details?.id===r.id&&<dl className="mt-5 border-t border-white/10 pt-4 grid gap-3"><div><dt className="text-xs text-neutral-400">CVA Affective Score</dt><dd className="text-[#daa520]">{scoreText(r)}</dd></div>{([...Object.keys(fieldLabels)] as (TextKey|RatingKey)[]).map(k=><div key={k}><dt className="text-xs text-neutral-400">{compareLabel(k)}</dt><dd className="break-words whitespace-pre-wrap text-sm mt-1">{display(r,k)}</dd></div>)}</dl>}
         </article>)}</div>}
