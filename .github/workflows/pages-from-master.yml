@@ -1,7 +1,7 @@
 name: Cloudflare Pages from master
 on:
   push:
-    branches: [master]
+    branches: [master, release/stork-members]
     paths-ignore: ['docs/**', '**.md']
   workflow_dispatch:
 concurrency:
