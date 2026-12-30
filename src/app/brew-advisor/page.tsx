@@ -1,3 +1,4 @@
+import ToolGear from "@/components/ToolGear";
 import type { Metadata } from "next";
 import BrewAdvisor from "@/components/BrewAdvisor";
 
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function BrewAdvisorPage() {
-  return <BrewAdvisor />;
+  return <><BrewAdvisor /><ToolGear kind="brew" /></>;
 }

@@ -16,6 +16,11 @@ jobs:
     env:
       SITE_URL: https://masakikono-portfolio.pages.dev
       NEXT_PUBLIC_MEMBER_MODE: live
+      NEXT_PUBLIC_GEAR_MODE: live
+      NEXT_PUBLIC_GEAR_EY_URL: ${{ vars.STORK_GEAR_EY_URL }}
+      NEXT_PUBLIC_GEAR_ROAST_URL: ${{ vars.STORK_GEAR_ROAST_URL }}
+      NEXT_PUBLIC_GEAR_BREW_URL: ${{ vars.STORK_GEAR_BREW_URL }}
+      NEXT_PUBLIC_GEAR_CUP_URL: ${{ vars.STORK_GEAR_CUP_URL }}
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +45,7 @@ jobs:
           sed -i '1i export const dynamic = "force-static";' src/app/{robots,sitemap}.ts
           sed -i '/const \[subject, setSubject\]/,/^  const contactData =/ { /const contactData =/!d; }; /<form onSubmit={handleSubmit}/,/<\/form>/d' src/components/Contact.tsx
           find public -iname '*.pdf' -delete
-          node --test tests/member.test.mjs
+          node --test tests/member.test.mjs tests/gear.test.mjs
           npm run build
           if grep -rIl 'masaki_kono_resume.pdf' out; then exit 1; fi
           if grep -qi '<form' out/contact.html; then exit 1; fi

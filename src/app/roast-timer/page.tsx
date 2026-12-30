@@ -1,3 +1,4 @@
+import ToolGear from "@/components/ToolGear";
 import type { Metadata } from "next";
 import RoastTimer from "@/components/RoastTimer";
 
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function RoastTimerPage() {
-  return <RoastTimer />;
+  return <><RoastTimer /><ToolGear kind="roast" /></>;
 }
