@@ -5,7 +5,7 @@ import { newRoast, roastMetrics, targetTime, formatTime, parseTime, readRoastSto
 const batch = { ...newRoast(), id: 'example', start: 1000, crack: 481000, end: 601000 };
 
 test('8-minute first crack and 10-minute finish produce 20% DTR', () => {
-  assert.deepEqual(roastMetrics(batch, 999999), { total: 600000, development: 120000, ratio: 20 });
+  assert.deepEqual(roastMetrics(batch, 999999), { total: 600000, drying: null, maillard: null, development: 120000, ratio: 20 });
   assert.equal(targetTime(batch), 601000);
 });
 

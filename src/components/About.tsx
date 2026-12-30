@@ -24,7 +24,7 @@ const About = () => {
             src="/images/blue-lagoon-sign.jpg" 
             alt="Masaki Kono at the Blue Lagoon, Iceland"
             fill
-            className="object-contain object-center bg-[#0a1525]"
+            className="object-contain object-center bg-panel"
             sizes="(max-width: 768px) 100vw, 50vw"
             priority
           />
@@ -38,16 +38,16 @@ const About = () => {
         viewport={{ once: true, margin: "-100px" }}
         transition={{ duration: 1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
       >
-        <h2 className="text-sm font-semibold mb-12 tracking-[0.4em] uppercase text-[#daa520]">{t.about.title}</h2>
+        <h2 className="text-sm font-semibold mb-12 tracking-[0.4em] uppercase text-accent">{t.about.title}</h2>
         
-        <div className="text-sm md:text-base font-light leading-[2.2] text-neutral-300 space-y-8 w-full">
+        <div className="text-sm md:text-base font-light leading-[2.2] text-muted space-y-8 w-full">
           <p className="whitespace-pre-line">
             {t.about.content}
           </p>
         </div>
         
         <div className="mt-12 w-full text-left">
-          <h3 className="text-sm font-semibold tracking-widest text-[#daa520] mb-6">{lang === "ja" ? "専門性・スキル" : "Expertise & skills"}</h3>
+          <h3 className="text-sm font-semibold tracking-widest text-accent mb-6">{lang === "ja" ? "専門性・スキル" : "Expertise & skills"}</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {(lang === "ja" ? [
               ["焙煎・品質管理", "Diedrichでの本焙煎、IKAWA・ROESTでのサンプル焙煎、カッピングとプロファイル調整。Cropsterの使用経験あり。"],
@@ -59,7 +59,7 @@ const About = () => {
               ["Café & roastery operations", "Barista training, green and roasted coffee inventory, and fulfilment for wholesale and online orders."],
               ["B2B sales in English", "Prospecting, product demos, quotes and invoices, and negotiations on minimum orders, delivery and payment terms."],
               ["Software & AI", "I build brewing and roasting tools with Next.js and React, and use AI to organise prospect lists and draft proposals in English."]
-            ]).map(([title, description]) => <div key={title} className="p-5 rounded-xl border border-white/10 bg-white/5"><h4 className="text-white font-medium mb-3">{title}</h4><p className="text-sm text-neutral-400 leading-relaxed">{description}</p></div>)}
+            ]).map(([title, description]) => <div key={title} className="p-5 rounded-xl border border-border bg-foreground/5"><h4 className="text-foreground font-medium mb-3">{title}</h4><p className="text-sm text-muted leading-relaxed">{description}</p></div>)}
           </div>
         </div>
         <Activity />
@@ -69,3 +69,4 @@ const About = () => {
 };
 
 export default About;
+

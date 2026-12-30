@@ -1,10 +1,68 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
+  --background: #F7F5F0;
+  --foreground: #20252A;
+  --muted: #535C65;
+  --border: #D4D5D3;
+  --control: #7B828B;
+  --page: #F7F5F0;
+  --panel: #FFFFFF;
+  --surface: #EDEAE4;
+  --accent: #76571D;
+  --action: #0A192F;
+  --action-hover: #223B56;
+  --on-action: #FFFFFF;
+  --inverse: #0A192F;
+  --on-inverse: #FFFFFF;
+  --danger: #A12C2C;
+  --success: #176345;
+  --warning: #775018;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
   --background: #0A192F;
   --foreground: #F8FAFC;
-  --muted: #8892B0;
-  --border: #172A45;
+  --muted: #B4BED0;
+  --border: #334863;
+  --control: #7586A1;
+  --page: #050A15;
+  --panel: #0A1525;
+  --surface: #172A45;
+  --accent: #E6BA56;
+  --action: #DAA520;
+  --action-hover: #E6BD52;
+  --on-action: #050A15;
+  --inverse: #F8FAFC;
+  --on-inverse: #050A15;
+  --danger: #FFB4AA;
+  --success: #7ED9B1;
+  --warning: #FFD39A;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0A192F;
+  --foreground: #F8FAFC;
+  --muted: #B4BED0;
+  --border: #334863;
+  --control: #7586A1;
+  --page: #050A15;
+  --panel: #0A1525;
+  --surface: #172A45;
+  --accent: #E6BA56;
+  --action: #DAA520;
+  --action-hover: #E6BD52;
+  --on-action: #050A15;
+  --inverse: #F8FAFC;
+  --on-inverse: #050A15;
+  --danger: #FFB4AA;
+  --success: #7ED9B1;
+  --warning: #FFD39A;
 }
 
 @theme inline {
@@ -12,6 +70,19 @@
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
+  --color-control: var(--control);
+  --color-page: var(--page);
+  --color-panel: var(--panel);
+  --color-surface: var(--surface);
+  --color-accent: var(--accent);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-on-action: var(--on-action);
+  --color-inverse: var(--inverse);
+  --color-on-inverse: var(--on-inverse);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
@@ -45,4 +116,15 @@ body {
 .masonry-grid_column {
   padding-left: 16px; /* gutter size */
   background-clip: padding-box;
+}
+
+
+/* Keyboard focus and native controls follow the selected palette. */
+:focus-visible { outline-color: var(--accent); }
+input:not([type="checkbox"]):not([type="range"]), select, textarea { border-color: var(--control); }
+input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
+
+/* UI outlines stay distinct from decorative dividers, including in light mode. */
+button.border, a.border, button[class*="border-border"], a[class*="border-border"] {
+  border-color: var(--control);
 }

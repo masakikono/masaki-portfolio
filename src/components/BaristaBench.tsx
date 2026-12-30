@@ -104,39 +104,39 @@ const BaristaBench = () => {
 
   // Visual Helper: Determine status based on EY
   const getEyStatus = () => {
-    if (ey < 18) return { label: "Under Extracted", color: "text-blue-400", bg: "bg-blue-400/10", border: "border-blue-400/20" };
-    if (ey > 22) return { label: "Over Extracted", color: "text-orange-500", bg: "bg-orange-500/10", border: "border-orange-500/20" };
-    return { label: "Sweet Spot", color: "text-[#daa520]", bg: "bg-[#daa520]/10", border: "border-[#daa520]/20" };
+    if (ey < 18) return { label: "Under Extracted", color: "text-accent", bg: "bg-blue-400/10", border: "border-blue-400/20" };
+    if (ey > 22) return { label: "Over Extracted", color: "text-warning", bg: "bg-orange-500/10", border: "border-orange-500/20" };
+    return { label: "Sweet Spot", color: "text-accent", bg: "bg-accent/10", border: "border-accent/20" };
   };
 
   const status = getEyStatus();
 
   return (
-    <section id="bench" className="pt-20 pb-32 px-6 bg-[#02050b] min-h-screen">
+    <section id="bench" className="pt-20 pb-32 px-6 bg-page min-h-screen">
       <div className="max-w-7xl mx-auto w-full">
         <div className="flex flex-col lg:flex-row gap-16 items-start">
           
           {/* Left: Extraction Result Display */}
-          <div className="w-full lg:w-2/3 bg-[#0a1525]/40 border border-white/5 rounded-[2.5rem] p-8 lg:p-16 relative overflow-hidden backdrop-blur-2xl transition-all duration-300 group">
-            <div className="absolute inset-0 bg-gradient-to-br from-[#daa520]/5 to-transparent opacity-50" />
+          <div className="w-full lg:w-2/3 bg-panel/40 border border-border rounded-[2.5rem] p-8 lg:p-16 relative overflow-hidden backdrop-blur-2xl transition-all duration-300 group">
+            <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent opacity-50" />
             
             <div className="relative z-10">
               <div className="flex justify-between items-start mb-12">
                 <div>
-                  <h4 className="text-[10px] font-bold tracking-[0.4em] text-[#daa520] uppercase mb-4">{t.bench.roastProfile}</h4>
-                  <h3 className="text-4xl font-light text-white tracking-tight">Precision Extraction Yield</h3>
+                  <h4 className="text-[10px] font-bold tracking-[0.4em] text-accent uppercase mb-4">{t.bench.roastProfile}</h4>
+                  <h3 className="text-4xl font-light text-foreground tracking-tight">Precision Extraction Yield</h3>
                 </div>
                 <div className="flex gap-3">
                   <button 
                     onClick={resetValues}
-                    className="p-3 text-white/40 hover:text-white transition-colors border border-white/5 hover:border-white/20 rounded-full"
+                    className="p-3 text-foreground hover:text-foreground transition-colors border border-border hover:border-border rounded-full"
                     title="Reset"
                   >
                     <RefreshCw className="w-4 h-4" />
                   </button>
                   <button 
                     onClick={handleCopy}
-                    className="flex items-center justify-center gap-2 text-[10px] font-bold tracking-widest text-neutral-300 hover:text-white transition-colors border border-white/10 hover:border-white/30 px-6 py-3 rounded-full uppercase"
+                    className="flex items-center justify-center gap-2 text-[10px] font-bold tracking-widest text-muted hover:text-foreground transition-colors border border-border hover:border-border px-6 py-3 rounded-full uppercase"
                   >
                     {copyStatus}
                   </button>
@@ -156,7 +156,7 @@ const BaristaBench = () => {
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="2"
-                      className="text-white/5"
+                      className="text-foreground"
                     />
                     {/* Progress Circle */}
                     <motion.circle
@@ -180,9 +180,9 @@ const BaristaBench = () => {
                       key={ey}
                       initial={{ scale: 0.9, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
-                      className="text-7xl lg:text-8xl font-thin text-white tracking-tighter"
+                      className="text-7xl lg:text-8xl font-thin text-foreground tracking-tighter"
                     >
-                      {ey.toFixed(2)}<span className="text-2xl lg:text-3xl text-white/20 font-light">%</span>
+                      {ey.toFixed(2)}<span className="text-2xl lg:text-3xl text-foreground font-light">%</span>
                     </motion.div>
                     <div className={`mt-4 px-4 py-1.5 rounded-full text-[10px] font-bold tracking-[0.2em] uppercase inline-block ${status.bg} ${status.color} ${status.border} border`}>
                       {status.label}
@@ -193,21 +193,21 @@ const BaristaBench = () => {
 
               {/* Secondary Stats Grid */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
-                <div className="p-6 bg-white/[0.03] border border-white/5 rounded-3xl flex flex-col items-center text-center">
-                  <span className="text-[9px] font-bold tracking-widest text-white/30 uppercase mb-3">Brew Ratio</span>
-                  <div className="text-xl font-light text-white tracking-wider">1 : {brewRatio}</div>
+                <div className="p-6 bg-white/[0.03] border border-border rounded-3xl flex flex-col items-center text-center">
+                  <span className="text-[9px] font-bold tracking-widest text-foreground uppercase mb-3">Brew Ratio</span>
+                  <div className="text-xl font-light text-foreground tracking-wider">1 : {brewRatio}</div>
                 </div>
-                <div className="p-6 bg-white/[0.03] border border-white/5 rounded-3xl flex flex-col items-center text-center">
-                  <span className="text-[9px] font-bold tracking-widest text-white/30 uppercase mb-3">Dose</span>
-                  <div className="text-xl font-light text-white tracking-wider">{dose.toFixed(1)}<span className="text-[10px] text-white/20 ml-1">g</span></div>
+                <div className="p-6 bg-white/[0.03] border border-border rounded-3xl flex flex-col items-center text-center">
+                  <span className="text-[9px] font-bold tracking-widest text-foreground uppercase mb-3">Dose</span>
+                  <div className="text-xl font-light text-foreground tracking-wider">{dose.toFixed(1)}<span className="text-[10px] text-foreground ml-1">g</span></div>
                 </div>
-                <div className="p-6 bg-white/[0.03] border border-white/5 rounded-3xl flex flex-col items-center text-center">
-                  <span className="text-[9px] font-bold tracking-widest text-white/30 uppercase mb-3">Yield</span>
-                  <div className="text-xl font-light text-white tracking-wider">{yield_amount.toFixed(1)}<span className="text-[10px] text-white/20 ml-1">g</span></div>
+                <div className="p-6 bg-white/[0.03] border border-border rounded-3xl flex flex-col items-center text-center">
+                  <span className="text-[9px] font-bold tracking-widest text-foreground uppercase mb-3">Yield</span>
+                  <div className="text-xl font-light text-foreground tracking-wider">{yield_amount.toFixed(1)}<span className="text-[10px] text-foreground ml-1">g</span></div>
                 </div>
-                <div className="p-6 bg-white/[0.03] border border-white/5 rounded-3xl flex flex-col items-center text-center">
-                  <span className="text-[9px] font-bold tracking-widest text-white/30 uppercase mb-3">TDS</span>
-                  <div className="text-xl font-light text-white tracking-wider">{tds.toFixed(2)}<span className="text-[10px] text-white/20 ml-1">%</span></div>
+                <div className="p-6 bg-white/[0.03] border border-border rounded-3xl flex flex-col items-center text-center">
+                  <span className="text-[9px] font-bold tracking-widest text-foreground uppercase mb-3">TDS</span>
+                  <div className="text-xl font-light text-foreground tracking-wider">{tds.toFixed(2)}<span className="text-[10px] text-foreground ml-1">%</span></div>
                 </div>
               </div>
             </div>
@@ -216,29 +216,29 @@ const BaristaBench = () => {
           {/* Right: Input Panel */}
           <div className="w-full lg:w-1/3 space-y-12">
             <div>
-              <h2 className="text-3xl md:text-5xl font-extralight text-white tracking-widest mb-6 uppercase leading-tight">
+              <h2 className="text-3xl md:text-5xl font-extralight text-foreground tracking-widest mb-6 uppercase leading-tight">
                 {t.bench.title.split(' ')[0]}<br/>
-                <span className="text-[#daa520] font-medium">{t.bench.title.split(' ')[1]}</span>
+                <span className="text-accent font-medium">{t.bench.title.split(' ')[1]}</span>
               </h2>
-              <p className="text-base text-neutral-400 font-light leading-relaxed max-w-sm">
+              <p className="text-base text-muted font-light leading-relaxed max-w-sm">
                 {t.bench.description}
               </p>
             </div>
 
-            <div className="p-8 lg:p-10 bg-white/[0.03] rounded-[2rem] border border-white/10 backdrop-blur-md space-y-8">
+            <div className="p-8 lg:p-10 bg-white/[0.03] rounded-[2rem] border border-border backdrop-blur-md space-y-8">
               <div className="flex items-center gap-3 mb-4">
-                 <div className="w-8 h-8 rounded-lg bg-[#daa520]/20 flex items-center justify-center">
-                    <Activity className="w-4 h-4 text-[#daa520]" />
+                 <div className="w-8 h-8 rounded-lg bg-accent/20 flex items-center justify-center">
+                    <Activity className="w-4 h-4 text-accent" />
                  </div>
-                 <span className="text-xs font-bold tracking-[0.2em] text-white uppercase">{t.bench.currentlyBrewing}</span>
+                 <span className="text-xs font-bold tracking-[0.2em] text-foreground uppercase">{t.bench.currentlyBrewing}</span>
               </div>
               
               <div className="space-y-8">
                 {/* Dose Input */}
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
-                    <label className="text-[10px] font-bold tracking-widest text-white/40 uppercase">Dose (Coffee)</label>
-                    <span className="text-sm text-white font-light">{dose.toFixed(1)}g</span>
+                    <label className="text-[10px] font-bold tracking-widest text-foreground uppercase">Dose (Coffee)</label>
+                    <span className="text-sm text-foreground font-light">{dose.toFixed(1)}g</span>
                   </div>
                   <input 
                     type="range" 
@@ -247,7 +247,7 @@ const BaristaBench = () => {
                     step="0.1"
                     value={dose}
                     onChange={(e) => onSliderChange("dose", parseFloat(e.target.value))}
-                    className="w-full accent-[#daa520] opacity-70 hover:opacity-100 transition-opacity"
+                    className="w-full accent-accent opacity-70 hover:opacity-100 transition-opacity"
                   />
                   <div className="grid grid-cols-2 gap-2">
                     <input 
@@ -255,12 +255,12 @@ const BaristaBench = () => {
                       inputMode="decimal"
                       value={doseInput}
                       onChange={(e) => handleDoseChange(e.target.value)}
-                      className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#daa520] transition-colors"
+                      className="bg-foreground/5 border border-border rounded-xl px-4 py-3 text-foreground text-sm focus:outline-none focus:border-accent transition-colors"
                       placeholder="18.0"
                     />
                     <div className="flex gap-2">
-                      <button onClick={() => onSliderChange("dose", Math.max(0, dose - 0.1))} className="flex-1 bg-white/5 border border-white/10 rounded-xl text-white hover:bg-white/10">-</button>
-                      <button onClick={() => onSliderChange("dose", dose + 0.1)} className="flex-1 bg-white/5 border border-white/10 rounded-xl text-white hover:bg-white/10">+</button>
+                      <button onClick={() => onSliderChange("dose", Math.max(0, dose - 0.1))} className="flex-1 bg-foreground/5 border border-border rounded-xl text-foreground hover:bg-foreground/10">-</button>
+                      <button onClick={() => onSliderChange("dose", dose + 0.1)} className="flex-1 bg-foreground/5 border border-border rounded-xl text-foreground hover:bg-foreground/10">+</button>
                     </div>
                   </div>
                 </div>
@@ -268,8 +268,8 @@ const BaristaBench = () => {
                 {/* Yield Input */}
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
-                    <label className="text-[10px] font-bold tracking-widest text-white/40 uppercase">Yield (Beverage)</label>
-                    <span className="text-sm text-white font-light">{yield_amount.toFixed(1)}g</span>
+                    <label className="text-[10px] font-bold tracking-widest text-foreground uppercase">Yield (Beverage)</label>
+                    <span className="text-sm text-foreground font-light">{yield_amount.toFixed(1)}g</span>
                   </div>
                   <input 
                     type="range" 
@@ -278,7 +278,7 @@ const BaristaBench = () => {
                     step="1"
                     value={yield_amount}
                     onChange={(e) => onSliderChange("yield", parseFloat(e.target.value))}
-                    className="w-full accent-[#daa520] opacity-70 hover:opacity-100 transition-opacity"
+                    className="w-full accent-accent opacity-70 hover:opacity-100 transition-opacity"
                   />
                   <div className="grid grid-cols-2 gap-2">
                     <input 
@@ -286,12 +286,12 @@ const BaristaBench = () => {
                       inputMode="decimal"
                       value={yieldInput}
                       onChange={(e) => handleYieldChange(e.target.value)}
-                      className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#daa520] transition-colors"
+                      className="bg-foreground/5 border border-border rounded-xl px-4 py-3 text-foreground text-sm focus:outline-none focus:border-accent transition-colors"
                       placeholder="36.0"
                     />
                     <div className="flex gap-2">
-                      <button onClick={() => onSliderChange("yield", Math.max(0, yield_amount - 1))} className="flex-1 bg-white/5 border border-white/10 rounded-xl text-white hover:bg-white/10">-</button>
-                      <button onClick={() => onSliderChange("yield", yield_amount + 1)} className="flex-1 bg-white/5 border border-white/10 rounded-xl text-white hover:bg-white/10">+</button>
+                      <button onClick={() => onSliderChange("yield", Math.max(0, yield_amount - 1))} className="flex-1 bg-foreground/5 border border-border rounded-xl text-foreground hover:bg-foreground/10">-</button>
+                      <button onClick={() => onSliderChange("yield", yield_amount + 1)} className="flex-1 bg-foreground/5 border border-border rounded-xl text-foreground hover:bg-foreground/10">+</button>
                     </div>
                   </div>
                 </div>
@@ -299,8 +299,8 @@ const BaristaBench = () => {
                 {/* TDS Input */}
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
-                    <label className="text-[10px] font-bold tracking-widest text-white/40 uppercase">TDS (Solids)</label>
-                    <span className="text-sm text-white font-light">{tds.toFixed(2)}%</span>
+                    <label className="text-[10px] font-bold tracking-widest text-foreground uppercase">TDS (Solids)</label>
+                    <span className="text-sm text-foreground font-light">{tds.toFixed(2)}%</span>
                   </div>
                   <input 
                     type="range" 
@@ -309,7 +309,7 @@ const BaristaBench = () => {
                     step="0.01"
                     value={tds}
                     onChange={(e) => onSliderChange("tds", parseFloat(e.target.value))}
-                    className="w-full accent-[#daa520] opacity-70 hover:opacity-100 transition-opacity"
+                    className="w-full accent-accent opacity-70 hover:opacity-100 transition-opacity"
                   />
                   <div className="grid grid-cols-2 gap-2">
                     <input 
@@ -317,12 +317,12 @@ const BaristaBench = () => {
                       inputMode="decimal"
                       value={tdsInput}
                       onChange={(e) => handleTdsChange(e.target.value)}
-                      className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#daa520] transition-colors"
+                      className="bg-foreground/5 border border-border rounded-xl px-4 py-3 text-foreground text-sm focus:outline-none focus:border-accent transition-colors"
                       placeholder="9.00"
                     />
                     <div className="flex gap-2">
-                      <button onClick={() => onSliderChange("tds", Math.max(0, tds - 0.05))} className="flex-1 bg-white/5 border border-white/10 rounded-xl text-white hover:bg-white/10">-</button>
-                      <button onClick={() => onSliderChange("tds", tds + 0.05)} className="flex-1 bg-white/5 border border-white/10 rounded-xl text-white hover:bg-white/10">+</button>
+                      <button onClick={() => onSliderChange("tds", Math.max(0, tds - 0.05))} className="flex-1 bg-foreground/5 border border-border rounded-xl text-foreground hover:bg-foreground/10">-</button>
+                      <button onClick={() => onSliderChange("tds", tds + 0.05)} className="flex-1 bg-foreground/5 border border-border rounded-xl text-foreground hover:bg-foreground/10">+</button>
                     </div>
                   </div>
                 </div>
@@ -333,12 +333,12 @@ const BaristaBench = () => {
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="p-8 lg:p-10 bg-gradient-to-br from-[#daa520]/10 via-white/[0.05] to-transparent rounded-[2.5rem] border border-[#daa520]/20 flex gap-6"
+              className="p-8 lg:p-10 bg-gradient-to-br from-accent/10 via-white/[0.05] to-transparent rounded-[2.5rem] border border-accent/20 flex gap-6"
             >
-              <Info className="w-6 h-6 text-[#daa520] shrink-0 mt-1" />
+              <Info className="w-6 h-6 text-accent shrink-0 mt-1" />
               <div className="space-y-3">
-                <span className="text-xs font-bold tracking-[0.3em] text-[#daa520] uppercase">Brewing Insight</span>
-                <p className="text-base md:text-lg text-white font-light leading-relaxed">
+                <span className="text-xs font-bold tracking-[0.3em] text-accent uppercase">Brewing Insight</span>
+                <p className="text-base md:text-lg text-foreground font-light leading-relaxed">
                   {ey < 18 ? (t.bench.insights?.under || "抽出不足（アンダー）の傾向です。より細かい挽き目にするか、温度を上げる、または抽出時間を延ばすことを検討してください。") :
                    ey > 22 ? (t.bench.insights?.over || "過抽出（オーバー）の傾向です。粗めの挽き目にするか、温度を下げる、または抽出を早めに切り上げることで調整してください。") :
                    (t.bench.insights?.ideal || "理想的な収率です。豆のポテンシャルと甘みが最もバランス良く表現されているポイントです。")}
@@ -354,3 +354,4 @@ const BaristaBench = () => {
 };
 
 export default BaristaBench;
+

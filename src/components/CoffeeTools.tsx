@@ -33,29 +33,29 @@ export default function CoffeeTools() {
   ];
 
   return (
-    <main className="flex-1 w-full bg-[#050a15] pt-32 pb-40 px-6">
+    <main className="flex-1 w-full bg-page pt-32 pb-40 px-6">
       <div className="max-w-5xl mx-auto">
         <header className="text-center mb-16 md:mb-20">
-          <p className="text-[#daa520] text-[10px] tracking-[0.28em] mb-5">MADE FOR THE CRAFT</p>
-          <h1 className="text-4xl md:text-6xl text-white font-light tracking-tight mb-5">COFFEE TOOLS</h1>
-          <p className="text-neutral-400 text-sm md:text-base font-light leading-relaxed max-w-xl mx-auto">
+          <p className="text-accent text-[10px] tracking-[0.28em] mb-5">MADE FOR THE CRAFT</p>
+          <h1 className="text-4xl md:text-6xl text-foreground font-light tracking-tight mb-5">COFFEE TOOLS</h1>
+          <p className="text-muted text-sm md:text-base font-light leading-relaxed max-w-xl mx-auto">
             {jp ? "抽出・焙煎・カッピングに使える無料ツール。ログイン不要。" : "Free tools for brewing, roasting and cupping. No sign-in required."}
           </p>
         </header>
-        {membersEnabled&&<div className="mb-8 p-5 md:p-7 rounded-2xl bg-[#0a1525] border border-[#daa520]/30 flex flex-col sm:flex-row gap-5 sm:items-center justify-between"><div><p className="text-[#daa520] text-xs tracking-widest mb-2">STORK COFFEE</p><h2 className="text-xl text-white">{jp?"自分だけのコーヒージャーナル":"Your personal coffee journal"}</h2><p className="text-neutral-400 text-sm mt-2">{jp?"ツールは無料・登録不要。会員なら記録を保存して見返せます。":"Tools remain free, no sign-in required. Members can save and revisit records."}</p></div><Link href="/members" className="shrink-0 bg-[#daa520] text-[#050a15] rounded-xl px-5 py-3 font-medium text-center text-sm">{jp?"マイページ / 無料会員":"My journal / Free account"}</Link></div>}
+        {membersEnabled&&<div className="mb-8 p-5 md:p-7 rounded-2xl bg-panel border border-accent/30 flex flex-col sm:flex-row gap-5 sm:items-center justify-between"><div><p className="text-accent text-xs tracking-widest mb-2">STORK COFFEE</p><h2 className="text-xl text-foreground">{jp?"自分だけのコーヒージャーナル":"Your personal coffee journal"}</h2><p className="text-muted text-sm mt-2">{jp?"ツールは無料・登録不要。会員なら記録を保存して見返せます。":"Tools remain free, no sign-in required. Members can save and revisit records."}</p></div><Link href="/members" className="shrink-0 bg-action text-on-action rounded-xl px-5 py-3 font-medium text-center text-sm">{jp?"マイページ / 無料会員":"My journal / Free account"}</Link></div>}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {tools.map(tool => {
             const Icon = tool.icon;
             return (
-              <Link href={tool.href} key={tool.href} className="group flex flex-col rounded-3xl border border-white/10 bg-[#0a1525] p-7 md:p-9 min-h-[310px] hover:border-[#daa520]/50 hover:bg-[#101e31] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#daa520]">
+              <Link href={tool.href} key={tool.href} className="group flex flex-col rounded-3xl border border-border bg-panel p-7 md:p-9 min-h-[310px] hover:border-accent/50 hover:bg-surface transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
                 <div className="flex justify-between items-start mb-12">
-                  <span className="w-14 h-14 rounded-2xl flex items-center justify-center bg-[#daa520]/10 text-[#daa520]"><Icon size={27} strokeWidth={1.5} aria-hidden="true" /></span>
-                  <span className="text-xs font-mono text-neutral-500">{tool.number} / {String(tools.length).padStart(2, "0")}</span>
+                  <span className="w-14 h-14 rounded-2xl flex items-center justify-center bg-accent/10 text-accent"><Icon size={27} strokeWidth={1.5} aria-hidden="true" /></span>
+                  <span className="text-xs font-mono text-muted">{tool.number} / {String(tools.length).padStart(2, "0")}</span>
                 </div>
-                <p className="text-[10px] tracking-[0.18em] text-[#daa520] mb-3">{tool.subtitle}</p>
-                <h2 className="text-2xl text-white mb-3 font-light">{tool.title}</h2>
-                <p className="text-sm text-neutral-400 font-light leading-relaxed mb-7">{tool.description}</p>
-                <span className="mt-auto flex items-center gap-2 text-sm text-[#daa520] group-hover:gap-3 transition-all">{jp ? "ツールを使う" : "Open tool"}<ArrowUpRight size={17} aria-hidden="true" /></span>
+                <p className="text-[10px] tracking-[0.18em] text-accent mb-3">{tool.subtitle}</p>
+                <h2 className="text-2xl text-foreground mb-3 font-light">{tool.title}</h2>
+                <p className="text-sm text-muted font-light leading-relaxed mb-7">{tool.description}</p>
+                <span className="mt-auto flex items-center gap-2 text-sm text-accent group-hover:gap-3 transition-all">{jp ? "ツールを使う" : "Open tool"}<ArrowUpRight size={17} aria-hidden="true" /></span>
               </Link>
             );
           })}
@@ -64,3 +64,4 @@ export default function CoffeeTools() {
     </main>
   );
 }
+

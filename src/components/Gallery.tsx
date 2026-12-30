@@ -26,7 +26,7 @@ const GalleryItem = ({ img, index, onOpen }: { img: { src: string; alt: string; 
       whileInView={{ opacity: 1, y: 0 }}
       transition={{ duration: 1, delay: index * 0.1, ease: [0.16, 1, 0.3, 1] }}
       viewport={{ once: true }}
-      className={`relative overflow-hidden bg-[#0a1525] rounded-[2.5rem] cursor-pointer group shadow-2xl mb-12 w-full break-inside-avoid inline-block ${img.height} border border-white/5`}
+      className={`relative overflow-hidden bg-panel rounded-[2.5rem] cursor-pointer group shadow-2xl mb-12 w-full break-inside-avoid inline-block ${img.height} border border-border`}
     >
       <Image
         src={img.src}
@@ -37,7 +37,7 @@ const GalleryItem = ({ img, index, onOpen }: { img: { src: string; alt: string; 
         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
       />
       <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-      <div className="absolute top-10 right-10 w-1.5 h-1.5 rounded-full bg-white/10 group-hover:bg-[#daa520] transition-colors duration-500" />
+      <div className="absolute top-10 right-10 w-1.5 h-1.5 rounded-full bg-foreground/10 group-hover:bg-accent transition-colors duration-500" />
     </motion.button>
   );
 };
@@ -64,8 +64,8 @@ const Gallery = () => {
         viewport={{ once: true }}
         className="text-center mb-32"
       >
-        <span className="text-[10px] font-bold tracking-[0.8em] uppercase text-[#daa520] mb-6 block">Life & Travel</span>
-        <h1 className="text-4xl md:text-6xl font-light text-white tracking-tight uppercase">
+        <span className="text-[10px] font-bold tracking-[0.8em] uppercase text-accent mb-6 block">Life & Travel</span>
+        <h1 className="text-4xl md:text-6xl font-light text-foreground tracking-tight uppercase">
           Gallery
         </h1>
       </motion.div>
@@ -76,8 +76,8 @@ const Gallery = () => {
         ))}
       </div>
 
-      <dialog ref={dialog} onClose={() => setSelected(null)} onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close(); }} className="fixed inset-0 m-auto w-[95vw] max-w-5xl bg-[#050a15] text-white rounded-xl p-4 backdrop:bg-black/85">
-        <button type="button" onClick={() => dialog.current?.close()} className="block ml-auto mb-2 p-2 text-white">{lang === "ja" ? "閉じる ×" : "Close ×"}</button>
+      <dialog ref={dialog} onClose={() => setSelected(null)} onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close(); }} className="fixed inset-0 m-auto w-[95vw] max-w-5xl bg-page text-foreground rounded-xl p-4 backdrop:bg-black/85">
+        <button type="button" onClick={() => dialog.current?.close()} className="block ml-auto mb-2 p-2 text-foreground">{lang === "ja" ? "閉じる ×" : "Close ×"}</button>
         {selected && <div className="relative h-[72vh] w-full"><Image src={selected.src} alt={selected.alt} fill sizes="95vw" className="object-contain" /></div>}
       </dialog>
     </section>
@@ -85,3 +85,4 @@ const Gallery = () => {
 };
 
 export default Gallery;
+

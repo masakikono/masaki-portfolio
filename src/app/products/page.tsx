@@ -13,7 +13,7 @@ export default function ProductsPage() {
   if (!productsData || !productsData.items) return null;
 
   return (
-    <main className="flex-1 w-full bg-[#050a15] pt-32 pb-48 px-6">
+    <main className="flex-1 w-full bg-page pt-32 pb-48 px-6">
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
         <section className="relative mb-32 flex flex-col items-center">
@@ -21,7 +21,7 @@ export default function ProductsPage() {
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 1 }}
-                className="w-24 h-24 mb-10 rounded-full bg-[#daa520]/10 flex items-center justify-center text-[#daa520] border border-[#daa520]/20"
+                className="w-24 h-24 mb-10 rounded-full bg-accent/10 flex items-center justify-center text-accent border border-accent/20"
             >
                 <Globe className="w-10 h-10" />
             </motion.div>
@@ -29,7 +29,7 @@ export default function ProductsPage() {
             <motion.h1 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-4xl md:text-6xl text-white text-center mb-8 tracking-tight"
+                className="text-4xl md:text-6xl text-foreground text-center mb-8 tracking-tight"
             >
                 {productsData.title}
             </motion.h1>
@@ -38,13 +38,13 @@ export default function ProductsPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
-                className="text-lg md:text-xl font-light text-neutral-400 max-w-2xl text-center leading-relaxed"
+                className="text-lg md:text-xl font-light text-muted max-w-2xl text-center leading-relaxed"
             >
                 {productsData.content}
             </motion.p>
 
             {/* Subtle background glow */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#daa520]/5 rounded-full blur-[120px] -z-10" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-accent/5 rounded-full blur-[120px] -z-10" />
         </section>
 
         {/* Product Grid */}
@@ -57,3 +57,4 @@ export default function ProductsPage() {
     </main>
   );
 }
+

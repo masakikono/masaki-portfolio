@@ -4,6 +4,7 @@ import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { THEME_INIT } from "@/lib/theme.mjs";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -48,9 +49,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ja" className="scroll-smooth overflow-x-hidden">
+    <html lang="ja" suppressHydrationWarning className="scroll-smooth overflow-x-hidden">
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_INIT }} /></head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen bg-background text-foreground flex flex-col font-light selection:bg-neutral-800 selection:text-white overflow-x-hidden w-full`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen bg-background text-foreground flex flex-col font-light selection:bg-action selection:text-on-action overflow-x-hidden w-full`}
       >
         <script
           type="application/ld+json"
@@ -69,3 +71,4 @@ export default function RootLayout({
     </html>
   );
 }
+

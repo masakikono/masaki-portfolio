@@ -188,32 +188,32 @@ export default function BrewAdvisor() {
     setNote(""); setSelected(null); setDose(""); setWater(""); setAcidity(""); setSweetness(""); setBitterness(""); setGrind(""); setResult(null); setError("");
   }
   return (
-    <main className="flex-1 min-h-screen bg-[#050a15] text-white px-5 pt-32 pb-28" lang={jp ? "ja" : "en"}>
+    <main className="flex-1 min-h-screen bg-page text-foreground px-5 pt-32 pb-28" lang={jp ? "ja" : "en"}>
       <div className="max-w-5xl mx-auto">
-        <Link href="/coffee-tools" className="inline-flex items-center gap-2 text-xs tracking-[0.15em] text-[#daa520] hover:text-white focus-visible:outline-2 focus-visible:outline-[#daa520] mb-12"><ArrowLeft size={16} /> COFFEE TOOLS</Link>
+        <Link href="/coffee-tools" className="inline-flex items-center gap-2 text-xs tracking-[0.15em] text-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-accent mb-12"><ArrowLeft size={16} /> COFFEE TOOLS</Link>
         <header className="mb-12">
-          <p className="text-[#daa520] tracking-[0.24em] text-[11px] mb-5">STORK / COFFEE TOOLS</p>
+          <p className="text-accent tracking-[0.24em] text-[11px] mb-5">STORK / COFFEE TOOLS</p>
           <h1 className="text-4xl md:text-6xl font-light tracking-tight mb-5">{jp ? "ハンドドリップ味の改善" : "Brew Taste Advisor"}</h1>
-          <p className="text-neutral-400 max-w-2xl leading-relaxed">{say("味の感想に酸味・甘味・苦味と挽き目を添えると、次の一杯で試せる調整を2〜3個提案します。", "Describe your cup, flavor balance and grind to get 2–3 practical changes for your next brew.")}</p>
-          <p className="inline-flex items-center gap-2 text-xs text-[#daa520] mt-6 rounded-full border border-[#daa520]/35 px-4 py-2"><Coffee size={15} /> {say("無料 · ログイン不要", "FREE · NO SIGN-IN")}</p>
+          <p className="text-muted max-w-2xl leading-relaxed">{say("味の感想に酸味・甘味・苦味と挽き目を添えると、次の一杯で試せる調整を2〜3個提案します。", "Describe your cup, flavor balance and grind to get 2–3 practical changes for your next brew.")}</p>
+          <p className="inline-flex items-center gap-2 text-xs text-accent mt-6 rounded-full border border-accent/35 px-4 py-2"><Coffee size={15} /> {say("無料 · ログイン不要", "FREE · NO SIGN-IN")}</p>
         </header>
         <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-6 items-start">
-          <form onSubmit={submit} className="rounded-3xl bg-[#0a1525] border border-white/10 p-6 md:p-8 space-y-7">
+          <form onSubmit={submit} className="rounded-3xl bg-panel border border-border p-6 md:p-8 space-y-7">
             <div>
-              <p className="text-[#daa520] text-[10px] tracking-[0.2em] mb-3">01 / TASTE</p>
+              <p className="text-accent text-[10px] tracking-[0.2em] mb-3">01 / TASTE</p>
               <label htmlFor="brew-note" className="block text-xl mb-3">{say("どんな味でしたか？", "How did it taste?")}</label>
-              <textarea id="brew-note" value={note} maxLength={500} rows={4} onChange={e => { setNote(e.target.value); setResult(null); setError(""); }} placeholder={say("例：ちょっと味が軽すぎる。酸味も強い。", "e.g. It tastes a bit thin and sour.")} className="w-full rounded-xl bg-[#050a15] border border-white/15 p-4 text-white placeholder:text-neutral-600 outline-none focus-visible:border-[#daa520] resize-y" />
-              <p className="text-xs text-neutral-500 mt-2">{say("短い一言でも使えます。下のボタンから選ぶだけでもOK。", "A short note works, or simply choose a taste below.")}</p>
+              <textarea id="brew-note" value={note} maxLength={500} rows={4} onChange={e => { setNote(e.target.value); setResult(null); setError(""); }} placeholder={say("例：ちょっと味が軽すぎる。酸味も強い。", "e.g. It tastes a bit thin and sour.")} className="w-full rounded-xl bg-page border border-border p-4 text-foreground placeholder:text-muted outline-none focus-visible:border-accent resize-y" />
+              <p className="text-xs text-muted mt-2">{say("短い一言でも使えます。下のボタンから選ぶだけでもOK。", "A short note works, or simply choose a taste below.")}</p>
             </div>
             <fieldset>
-              <legend className="text-sm text-neutral-300 mb-3">{say("いちばん近い味（任意）", "Closest description (optional)")}</legend>
+              <legend className="text-sm text-muted mb-3">{say("いちばん近い味（任意）", "Closest description (optional)")}</legend>
               <div className="flex flex-wrap gap-2">{symptoms.map(kind =>
-                <button key={kind} type="button" aria-pressed={selected === kind} onClick={() => { setSelected(selected === kind ? null : kind); setResult(null); setError(""); }} className={"rounded-full px-3 py-2 text-xs border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#daa520] " + (selected === kind ? "bg-[#daa520] text-[#050a15] border-[#daa520]" : "border-white/20 text-neutral-300 hover:border-[#daa520]/70")}>{selected === kind && <Check className="inline mr-1" size={13} />}{names[kind][jp ? 0 : 1]}</button>
+                <button key={kind} type="button" aria-pressed={selected === kind} onClick={() => { setSelected(selected === kind ? null : kind); setResult(null); setError(""); }} className={"rounded-full px-3 py-2 text-xs border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " + (selected === kind ? "bg-action text-on-action border-accent" : "border-border text-muted hover:border-accent/70")}>{selected === kind && <Check className="inline mr-1" size={13} />}{names[kind][jp ? 0 : 1]}</button>
               )}</div>
             </fieldset>
             <fieldset>
-              <p className="text-[#daa520] text-[10px] tracking-[0.2em] mb-3">02 / FLAVOR PROFILE <span className="text-neutral-500 tracking-normal">{say("（任意）", "(OPTIONAL)")}</span></p>
-              <p className="text-sm text-neutral-400 mb-4">{say("酸味は必ずしも欠点ではありません。甘味・苦味とのバランスを教えてください。", "Acidity is not always a flaw. Tell us how it balances with sweetness and bitterness.")}</p>
+              <p className="text-accent text-[10px] tracking-[0.2em] mb-3">02 / FLAVOR PROFILE <span className="text-muted tracking-normal">{say("（任意）", "(OPTIONAL)")}</span></p>
+              <p className="text-sm text-muted mb-4">{say("酸味は必ずしも欠点ではありません。甘味・苦味とのバランスを教えてください。", "Acidity is not always a flaw. Tell us how it balances with sweetness and bitterness.")}</p>
               <div className="grid sm:grid-cols-3 gap-3">
                 {(["acidity", "sweetness", "bitterness"] as const).map(key => {
                   const value = key === "acidity" ? acidity : key === "sweetness" ? sweetness : bitterness;
@@ -224,7 +224,7 @@ export default function BrewAdvisor() {
                     else if (key === "sweetness") setSweetness(next);
                     else setBitterness(next);
                     setResult(null); setError("");
-                  }} className="w-full rounded-xl bg-[#050a15] border border-white/15 px-3 py-3 text-white outline-none focus-visible:border-[#daa520]">
+                  }} className="w-full rounded-xl bg-page border border-border px-3 py-3 text-foreground outline-none focus-visible:border-accent">
                     <option value="">{say("選択しない", "Not selected")}</option>
                     <option value="low">{say("弱い", "Low")}</option>
                     <option value="balanced">{say("ほどよい", "Moderate")}</option>
@@ -234,46 +234,47 @@ export default function BrewAdvisor() {
               </div>
             </fieldset>
             <div>
-              <p className="text-[#daa520] text-[10px] tracking-[0.2em] mb-3">03 / RECIPE <span className="text-neutral-500 tracking-normal">{say("（任意）", "(OPTIONAL)")}</span></p>
-              <p className="text-sm text-neutral-400 mb-4">{say("粉量と湯量を入れると、次回の調整量も表示します。", "Add dose and water to see a tailored next-brew adjustment.")}</p>
+              <p className="text-accent text-[10px] tracking-[0.2em] mb-3">03 / RECIPE <span className="text-muted tracking-normal">{say("（任意）", "(OPTIONAL)")}</span></p>
+              <p className="text-sm text-muted mb-4">{say("粉量と湯量を入れると、次回の調整量も表示します。", "Add dose and water to see a tailored next-brew adjustment.")}</p>
               <div className="grid grid-cols-2 gap-3">
-                <div><label htmlFor="brew-dose" className="block text-sm mb-2">{say("粉量", "Coffee dose")} (g)</label><input id="brew-dose" type="number" min="0.1" max="200" step="any" inputMode="decimal" value={dose} onChange={e => { setDose(e.target.value); setResult(null); }} placeholder="15" className="w-full rounded-xl bg-[#050a15] border border-white/15 px-4 py-3 text-white placeholder:text-neutral-600 outline-none focus-visible:border-[#daa520]" /></div>
-                <div><label htmlFor="brew-water" className="block text-sm mb-2">{say("湯量", "Water")} (g)</label><input id="brew-water" type="number" min="0.1" max="2000" step="any" inputMode="decimal" value={water} onChange={e => { setWater(e.target.value); setResult(null); }} placeholder="240" className="w-full rounded-xl bg-[#050a15] border border-white/15 px-4 py-3 text-white placeholder:text-neutral-600 outline-none focus-visible:border-[#daa520]" /></div>
+                <div><label htmlFor="brew-dose" className="block text-sm mb-2">{say("粉量", "Coffee dose")} (g)</label><input id="brew-dose" type="number" min="0.1" max="200" step="any" inputMode="decimal" value={dose} onChange={e => { setDose(e.target.value); setResult(null); }} placeholder="15" className="w-full rounded-xl bg-page border border-border px-4 py-3 text-foreground placeholder:text-muted outline-none focus-visible:border-accent" /></div>
+                <div><label htmlFor="brew-water" className="block text-sm mb-2">{say("湯量", "Water")} (g)</label><input id="brew-water" type="number" min="0.1" max="2000" step="any" inputMode="decimal" value={water} onChange={e => { setWater(e.target.value); setResult(null); }} placeholder="240" className="w-full rounded-xl bg-page border border-border px-4 py-3 text-foreground placeholder:text-muted outline-none focus-visible:border-accent" /></div>
               </div>
               <div className="mt-5">
                 <label htmlFor="brew-grind" className="block text-sm mb-2">{say("現在の挽き目（任意）", "Current grind (optional)")}</label>
-                <select id="brew-grind" value={grind} onChange={e => { setGrind(e.target.value as Grind); setResult(null); setError(""); }} className="w-full rounded-xl bg-[#050a15] border border-white/15 px-4 py-3 text-white outline-none focus-visible:border-[#daa520]">
+                <select id="brew-grind" value={grind} onChange={e => { setGrind(e.target.value as Grind); setResult(null); setError(""); }} className="w-full rounded-xl bg-page border border-border px-4 py-3 text-foreground outline-none focus-visible:border-accent">
                   <option value="">{say("選択しない・わからない", "Unknown / not selected")}</option>
                   <option value="fine">{say("細挽き", "Fine")}</option>
                   <option value="medium-fine">{say("中細挽き", "Medium-fine")}</option>
                   <option value="medium">{say("中挽き", "Medium")}</option>
                   <option value="coarse">{say("粗挽き", "Coarse")}</option>
                 </select>
-                <p className="text-xs text-neutral-500 mt-2">{say("器具ごとに粒度が違うため、今使っているミルでの目安です。", "Use a relative description for your grinder; settings vary between grinders.")}</p>
+                <p className="text-xs text-muted mt-2">{say("器具ごとに粒度が違うため、今使っているミルでの目安です。", "Use a relative description for your grinder; settings vary between grinders.")}</p>
               </div>
             </div>
-            {error && <p role="alert" className="text-sm text-amber-300">{error}</p>}
-            <div className="flex flex-wrap gap-4 items-center"><button type="submit" className="inline-flex items-center justify-center gap-3 rounded-full bg-[#daa520] text-[#050a15] font-medium px-6 py-3 hover:bg-[#f0be47] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#daa520]">{say("改善案を見る", "Get suggestions")}<ArrowRight size={18} /></button><button type="button" onClick={reset} className="inline-flex items-center gap-2 text-sm text-neutral-400 hover:text-white"><RotateCcw size={15} />{say("リセット", "Reset")}</button></div>
+            {error && <p role="alert" className="text-sm text-warning">{error}</p>}
+            <div className="flex flex-wrap gap-4 items-center"><button type="submit" className="inline-flex items-center justify-center gap-3 rounded-full bg-action text-on-action font-medium px-6 py-3 hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent">{say("改善案を見る", "Get suggestions")}<ArrowRight size={18} /></button><button type="button" onClick={reset} className="inline-flex items-center gap-2 text-sm text-muted hover:text-foreground"><RotateCcw size={15} />{say("リセット", "Reset")}</button></div>
           </form>
-          <section aria-live="polite" className="rounded-3xl border border-white/10 bg-[#0a1525] p-6 md:p-8 min-h-[420px]">
-            <p className="text-[#daa520] text-[10px] tracking-[0.2em] mb-6">04 / NEXT BREW</p>
+          <section aria-live="polite" className="rounded-3xl border border-border bg-panel p-6 md:p-8 min-h-[420px]">
+            <p className="text-accent text-[10px] tracking-[0.2em] mb-6">04 / NEXT BREW</p>
             {result ? <>
-              <p className="text-sm text-neutral-400 mb-2">{say("読み取った味", "TASTE MATCH")}</p>
+              <p className="text-sm text-muted mb-2">{say("読み取った味", "TASTE MATCH")}</p>
               <h2 className="text-2xl font-light mb-3">{names[result.symptom][jp ? 0 : 1]}</h2>
-              {result.profile && <p className="text-xs text-neutral-400 mb-3">{say("参考にした条件", "FACTORS USED")}: {result.profile}</p>}
-              <p className="text-sm text-neutral-300 leading-relaxed mb-4">{result.reason}</p>
-              {result.ratio && <p className="text-xs text-neutral-400 mb-4">{say("入力した粉と湯の比率", "Entered coffee-to-water ratio")} {result.ratio}</p>}
-              {result.mixed && <p className="text-xs text-amber-200 border-l-2 border-[#daa520] pl-3 mb-5">{say("複数の味が重なっています。原因は一つとは限りません。", "Several taste clues overlap, so more than one cause is possible.")}</p>}
+              {result.profile && <p className="text-xs text-muted mb-3">{say("参考にした条件", "FACTORS USED")}: {result.profile}</p>}
+              <p className="text-sm text-muted leading-relaxed mb-4">{result.reason}</p>
+              {result.ratio && <p className="text-xs text-muted mb-4">{say("入力した粉と湯の比率", "Entered coffee-to-water ratio")} {result.ratio}</p>}
+              {result.mixed && <p className="text-xs text-warning border-l-2 border-accent pl-3 mb-5">{say("複数の味が重なっています。原因は一つとは限りません。", "Several taste clues overlap, so more than one cause is possible.")}</p>}
               <div className="space-y-3">{result.tips.map((tip, index) =>
-                <article key={index} className="rounded-2xl bg-[#050a15] border border-white/10 p-5"><p className="text-[#daa520] text-xs mb-2">0{index + 1} / {say("次の一杯で試す", "TRY NEXT BREW")}</p><h3 className="text-lg mb-2">{tip.title}</h3><p className="text-sm leading-relaxed text-neutral-400">{tip.detail}</p></article>
+                <article key={index} className="rounded-2xl bg-page border border-border p-5"><p className="text-accent text-xs mb-2">0{index + 1} / {say("次の一杯で試す", "TRY NEXT BREW")}</p><h3 className="text-lg mb-2">{tip.title}</h3><p className="text-sm leading-relaxed text-muted">{tip.detail}</p></article>
               )}</div>
-              <p className="text-xs text-neutral-400 mt-6">{say("まず一つだけ変えて、前の一杯と比較してください。味の言葉だけで原因は確定できません。", "Change one variable at a time and compare. Taste descriptions alone cannot prove the cause.")}</p>
+              <p className="text-xs text-muted mt-6">{say("まず一つだけ変えて、前の一杯と比較してください。味の言葉だけで原因は確定できません。", "Change one variable at a time and compare. Taste descriptions alone cannot prove the cause.")}</p>
             <MemberSave entry={()=>({id:crypto.randomUUID(),kind:"brew",title:names[result.symptom][jp?0:1],payload:{note,dose,water,acidity,sweetness,bitterness,grind,result}})}/>
-            </> : <div className="flex min-h-[300px] flex-col items-start justify-center text-neutral-400"><Sparkles size={30} strokeWidth={1} className="text-[#daa520] mb-6" /><h2 className="text-xl text-white mb-3">{say("次の一杯のヒント", "Your next-brew ideas")}</h2><p className="leading-relaxed text-sm max-w-xs">{say("味の感想を入力するか、近い味を選んで「改善案を見る」を押してください。", "Describe the cup or select a taste, then tap Get suggestions.")}</p></div>}
+            </> : <div className="flex min-h-[300px] flex-col items-start justify-center text-muted"><Sparkles size={30} strokeWidth={1} className="text-accent mb-6" /><h2 className="text-xl text-foreground mb-3">{say("次の一杯のヒント", "Your next-brew ideas")}</h2><p className="leading-relaxed text-sm max-w-xs">{say("味の感想を入力するか、近い味を選んで「改善案を見る」を押してください。", "Describe the cup or select a taste, then tap Get suggestions.")}</p></div>}
           </section>
         </div>
-        <p className="text-xs text-neutral-500 mt-8 max-w-3xl leading-relaxed">{say("味の表現から一般的な抽出調整を選ぶ簡易ツールです。AIによる味の測定や原因の確定は行いません。入力した内容は自動で送信・保存しません。", "This simple guide maps taste descriptions to common brewing adjustments. It does not measure flavor or diagnose a cause. Your inputs are not automatically sent or saved.")}{" "}<a href="https://sca.coffee/sca-news/25/issue-13/towards-a-new-brewing-chart-xpj8t" target="_blank" rel="noopener noreferrer" className="underline decoration-[#daa520] hover:text-white">{say("抽出の考え方（SCA）", "Brewing concepts (SCA)")}</a></p>
+        <p className="text-xs text-muted mt-8 max-w-3xl leading-relaxed">{say("味の表現から一般的な抽出調整を選ぶ簡易ツールです。AIによる味の測定や原因の確定は行いません。入力した内容は自動で送信・保存しません。", "This simple guide maps taste descriptions to common brewing adjustments. It does not measure flavor or diagnose a cause. Your inputs are not automatically sent or saved.")}{" "}<a href="https://sca.coffee/sca-news/25/issue-13/towards-a-new-brewing-chart-xpj8t" target="_blank" rel="noopener noreferrer" className="underline decoration-[#daa520] hover:text-foreground">{say("抽出の考え方（SCA）", "Brewing concepts (SCA)")}</a></p>
       </div>
     </main>
   );
 }
+

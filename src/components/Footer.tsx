@@ -47,7 +47,7 @@ const Footer = () => {
           </a>
         </div>
         
-        <p className="text-xs tracking-widest text-[#555555] uppercase font-light">
+        <p className="text-xs tracking-widest text-muted uppercase font-light">
           {t.footer.builtWith}
         </p>
       </div>
@@ -56,3 +56,4 @@ const Footer = () => {
 };
 
 export default Footer;
+
