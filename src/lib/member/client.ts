@@ -1,6 +1,8 @@
 import { validEntry, MAX_RECORDS, type Entry, type Saved } from "./model.mjs";
 export const demo = process.env.NEXT_PUBLIC_MEMBER_MODE === "demo";
 export const membersEnabled = demo || process.env.NEXT_PUBLIC_MEMBER_MODE === "live";
+export const MEMBER_SESSION_EVENT = "stork:member-session-change";
+const notifySessionChange=()=>window.dispatchEvent(new Event(MEMBER_SESSION_EVENT));
 type Session = {signedIn:boolean; email?:string; subscribed:boolean};
 type DemoStore = {signedIn:boolean; subscribed:boolean; records:Saved[]};
 const key="stork-test-demo-v1";
@@ -24,12 +26,12 @@ export async function getSession():Promise<Session>{
 }
 export async function login(){
   if(!demo){window.location.assign("/api/members/login");return;}
-  const d=readDemo();writeDemo({...d,signedIn:true});
+  const d=readDemo();writeDemo({...d,signedIn:true});notifySessionChange();
 }
 function requireDemo(){const d=readDemo();if(!d.signedIn)throw Error("login");return d;}
 export async function logout(){
-  if(!demo){await api("logout","POST",{});return;}
-  const d=requireDemo();writeDemo({...d,signedIn:false});
+  if(!demo){try{await api("logout","POST",{});}finally{notifySessionChange();}return;}
+  const d=requireDemo();writeDemo({...d,signedIn:false});notifySessionChange();
 }
 export async function listRecords():Promise<Saved[]>{
   if(!demo)return api<Saved[]>("records");
@@ -52,6 +54,6 @@ export async function setSubscription(subscribed:boolean){
   const d=requireDemo();writeDemo({...d,subscribed});
 }
 export async function deleteAccount(){
-  if(!demo){await api("account","DELETE",{confirm:true});return;}
-  requireDemo();sessionStorage.removeItem(key);
+  if(!demo){try{await api("account","DELETE",{confirm:true});}finally{notifySessionChange();}return;}
+  requireDemo();sessionStorage.removeItem(key);notifySessionChange();
 }

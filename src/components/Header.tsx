@@ -1,6 +1,9 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { UserRound } from 'lucide-react';
+import { getSession, membersEnabled, MEMBER_SESSION_EVENT } from '@/lib/member/client';
 import { showServices } from "@/lib/services";
 import Link from 'next/link';
 import { useLanguage } from "@/context/LanguageContext";
@@ -8,6 +11,42 @@ import { useLanguage } from "@/context/LanguageContext";
 const Header = () => {
   const { lang, setLang, t } = useLanguage();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const pathname = usePathname();
+
+  // This only controls a navigation link. The server independently authorizes every record request.
+  useEffect(() => {
+    if (!membersEnabled) return;
+    let disposed = false;
+    let version = 0;
+    const refresh = () => {
+      const current = ++version;
+      void getSession().then(session => {
+        if (!disposed && current === version) setSignedIn(session.signedIn === true);
+      }).catch(() => {
+        if (!disposed && current === version) setSignedIn(false);
+      });
+    };
+    const onSessionChange = () => {
+      setSignedIn(false);
+      refresh();
+    };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) refresh();
+    };
+    refresh();
+    window.addEventListener('focus', refresh);
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener(MEMBER_SESSION_EVENT, onSessionChange);
+    return () => {
+      disposed = true;
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener(MEMBER_SESSION_EVENT, onSessionChange);
+    };
+  }, [pathname]);
+
+  const memberLabel = lang === 'ja' ? 'マイページ' : 'My page';
 
   const navItems = [
     { label: t.nav.about, href: "/" },
@@ -22,12 +61,12 @@ const Header = () => {
   return (
     <header className="fixed top-0 w-full z-50 bg-background/80 backdrop-blur-md border-b border-border transition-all duration-300 print:hidden">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-        <div className="flex items-center space-x-6 z-50 relative">
+        <div className={`flex items-center z-50 relative ${membersEnabled ? "space-x-3 xl:space-x-6" : "space-x-6"}`}>
           <Link href="/" className="text-lg tracking-[0.3em] font-bold uppercase text-foreground">
             MK
           </Link>
           
-          <div className="hidden sm:flex items-center space-x-2 bg-white/5 border border-white/10 px-3 py-1.5 rounded-full backdrop-blur-sm cursor-pointer hover:bg-white/10 transition-colors">
+          <div className={`hidden ${membersEnabled ? "xl:flex" : "sm:flex"} items-center space-x-2 bg-white/5 border border-white/10 px-3 py-1.5 rounded-full backdrop-blur-sm cursor-pointer hover:bg-white/10 transition-colors`}>
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
@@ -39,7 +78,7 @@ const Header = () => {
         </div>
         
         {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center space-x-8 text-sm font-medium tracking-wide">
+        <nav className={`hidden ${membersEnabled ? "lg:flex gap-4 xl:gap-8" : "md:flex space-x-8"} items-center text-sm font-medium tracking-wide`}>
           {navItems.map((item) => (
             <Link key={item.label} href={item.href} className="text-muted hover:text-foreground transition-colors duration-300">
               {item.label}
@@ -47,7 +86,17 @@ const Header = () => {
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center space-x-2 text-xs font-semibold z-50 relative">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3 z-50 relative">
+          {signedIn && membersEnabled && (
+            <Link href="/members" prefetch={false}
+              aria-current={pathname === '/members' ? 'page' : undefined}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#daa520]/60 px-3 text-xs font-semibold text-[#daa520] hover:bg-[#daa520]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#daa520]">
+              <UserRound size={16} aria-hidden="true" />
+              <span>{memberLabel}</span>
+            </Link>
+          )}
+          <div className={`hidden ${membersEnabled ? "lg:flex" : "md:flex"} items-center space-x-2 text-xs font-semibold`}>
           <button 
             onClick={() => setLang("ja")}
             className={`transition-colors ${lang === "ja" ? "text-foreground" : "text-muted hover:text-foreground"}`}
@@ -61,13 +110,14 @@ const Header = () => {
           >
             EN
           </button>
-        </div>
+          </div>
 
         {/* Mobile Menu Toggle */}
         <button 
-          className="md:hidden text-foreground p-2 z-50 relative"
+          className={`${membersEnabled ? "lg:hidden" : "md:hidden"} text-foreground p-2 relative`}
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          aria-label="Toggle Menu"
+          aria-label={lang === "ja" ? "メニュー" : "Toggle menu"}
+          aria-expanded={isMobileMenuOpen}
         >
           <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
             {isMobileMenuOpen ? (
@@ -77,6 +127,7 @@ const Header = () => {
             )}
           </svg>
         </button>
+        </div>
       </div>
 
       {/* Mobile Menu Overlay */}
