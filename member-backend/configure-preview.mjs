@@ -56,7 +56,9 @@ for(const subscription of subscriptions){
 }
 if(!existing.MEMBER_SESSION_KEY)expected.MEMBER_SESSION_KEY={type:'secret_text',value:randomBytes(32).toString('base64url')};
 console.log('Project read and free-plan guard passed.');
-await req(projectPath,'PATCH',{deployment_configs:{preview:{env_vars:expected,fail_open:false}}});
+// Pages requires fail_open to be specified for both environments. Do not change production.
+if(project.deployment_configs?.production?.fail_open!==false)throw Error('Production fail-closed not already set; shared setting requires separate owner approval');
+await req(projectPath,'PATCH',{deployment_configs:{production:{fail_open:false},preview:{env_vars:expected,fail_open:false}}});
 const updated=await req(projectPath);
 if(updated.deployment_configs?.preview?.fail_open!==false)throw Error('Preview fail-closed setting not confirmed');
 console.log('Preview bindings configured; no production settings changed.');
