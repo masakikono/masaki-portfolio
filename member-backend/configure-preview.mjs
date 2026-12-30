@@ -2,11 +2,14 @@
 import {randomBytes} from 'node:crypto';
 const account=process.env.CLOUDFLARE_ACCOUNT_ID, token=process.env.CLOUDFLARE_API_TOKEN;
 if(!account||!token)throw Error('Missing scoped Pages credentials');
+if(!/^[0-9a-f]{32}$/i.test(account))throw Error('CLOUDFLARE_ACCOUNT_ID must be exactly 32 hexadecimal characters; no whitespace or URL');
+if(/\s/.test(token)||token.length<20)throw Error('CLOUDFLARE_API_TOKEN has whitespace or is not a complete token');
 const base='https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(account);
 const req=async(path,method='GET',body)=>{
  const r=await fetch(base+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
- if(!r.ok)throw Error('Cloudflare returned '+r.status+' for '+path.replace(account,'[account]'));
- const x=await r.json();if(!x.success)throw Error('Cloudflare request failed'); return x.result;
+ const x=await r.json().catch(()=>null);
+ if(!r.ok||!x?.success){const codes=(Array.isArray(x?.errors)?x.errors:[]).map(e=>e?.code).filter(Number.isInteger).join(',');throw Error('Cloudflare returned '+r.status+' for '+path+'; API error codes: '+(codes||'none'));}
+ return x.result;
 };
 if(process.env.GITHUB_REF!=='refs/heads/stork-members-test')throw Error('Not preview branch');
 const projectPath='/pages/projects/masakikono-portfolio';
