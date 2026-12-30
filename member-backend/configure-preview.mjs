@@ -13,7 +13,20 @@ const req=async(path,method='GET',body)=>{
 };
 if(process.env.GITHUB_REF!=='refs/heads/stork-members-test')throw Error('Not preview branch');
 const projectPath='/pages/projects/masakikono-portfolio';
-const project=await req(projectPath);
+let project;
+try{project=await req(projectPath);}catch(error){
+ // Read-only diagnosis. Never log account IDs, credentials, or arbitrary API response messages.
+ const r=await fetch(base+projectPath,{headers:{Authorization:'Bearer '+token}});
+ const x=await r.json().catch(()=>null);
+ const msg=(Array.isArray(x?.errors)?x.errors:[]).map(e=>String(e?.message??'')).join(' ').toLowerCase();
+ const tags=['account token','account-owned','account owned','user token','not supported','not allowed','not authorized','permission','project not found','does not exist','not found','invalid','authentication','access','token','account','project'].filter(t=>msg.includes(t));
+ console.log('Cloudflare error category: '+(tags.join(', ')||'unknown'));
+ const list=await fetch(base+'/pages/projects',{headers:{Authorization:'Bearer '+token}});
+ const data=await list.json().catch(()=>null);
+ console.log('Pages list HTTP '+list.status+'; target present: '+(Array.isArray(data?.result)?data.result.some(p=>p?.name==='masakikono-portfolio'):'unknown'));
+ if(Array.isArray(data?.errors))console.log('Pages list error codes: '+data.errors.map(e=>e?.code).filter(Number.isInteger).join(','));
+ throw error;
+}
 if(project.production_branch!=='main')throw Error('Unexpected Pages production branch; stopping');
 const preview=project.deployment_configs?.preview;
 if(!preview)throw Error('No preview environment configured');
