@@ -76,7 +76,7 @@ jobs:
   publish:
     needs: export
     if: github.ref == 'refs/heads/stork-members-test' && github.ref_type == 'branch'
-    environment: cloudflare-production
+    environment: cloudflare-preview
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -102,7 +102,7 @@ jobs:
           WRANGLER_SEND_METRICS: 'false'
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::Configure Pages credentials in cloudflare-production, then rerun this job."
+            echo "::error::Configure Pages credentials in cloudflare-preview, then rerun this job."
             exit 1
           fi
           node member-backend/configure-preview.mjs
