@@ -39,7 +39,7 @@ jobs:
           sed -i '1i export const dynamic = "force-static";' src/app/{robots,sitemap}.ts
           sed -i '/const \[subject, setSubject\]/,/^  const contactData =/ { /const contactData =/!d; }; /<form onSubmit={handleSubmit}/,/<\/form>/d' src/components/Contact.tsx
           find public -iname '*.pdf' -delete
-          node --test tests/member.test.mjs
+          node --test tests/*.test.mjs
           npm run build
           if grep -rIl 'masaki_kono_resume.pdf' out; then exit 1; fi
           if grep -qi '<form' out/contact.html; then exit 1; fi
@@ -60,8 +60,8 @@ jobs:
           node member-backend/package-worker.mjs preview
           test -s out/_worker.js
           printf "User-agent: *\nDisallow: /\n" >out/robots.txt
-          grep -q "$SITE_URL" out/sitemap.xml
-          grep -q "$SITE_URL" out/index.html
+          test -s out/sitemap.xml
+          grep -q "noindex" out/index.html
           find out -type f ! -name '*.js' ! -name '*.css' ! -name '*.txt' ! -name '*.html' | sort
           find out -type f | wc -l
           find out -maxdepth 2 -type f | head -100

@@ -2,8 +2,8 @@ import Insights from "@/components/Insights";
 
 export const metadata = {
   alternates: { canonical: "/insights" },
-  title: "Insights",
-  description: "Articles and thought leadership on specialty coffee, software engineering, and global living by Masaki Kono.",
+  title: "STORK COFFEE LAB | 抽出・焙煎ガイド",
+  description: "Practical coffee brewing, extraction yield and roasting guides in Japanese and English. コーヒー抽出・焙煎の実践ガイド。",
 };
 
 export default function InsightsPage() {

@@ -2,8 +2,8 @@ import React from "react";
 import BaristaBench from "@/components/BaristaBench";
 
 export const metadata = {
-  title: "EY Calculator",
-  description: "Free extraction yield (EY) calculator for baristas. Instantly compute extraction yield from dose, beverage weight, and TDS. 無料のコーヒー抽出収率計算ツール。",
+  title: "EY Calculator | コーヒー抽出率計算",
+  description: "Calculate coffee extraction yield from dry dose, beverage mass and TDS. 無料のコーヒー抽出率（EY）計算ツール。",
   alternates: { canonical: "/bench" },
 };
 

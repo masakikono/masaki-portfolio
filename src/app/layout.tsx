@@ -4,6 +4,7 @@ import "./globals.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { canonicalOrigin, isPublicBuild } from "@/lib/seo.mjs";
 import { THEME_INIT } from "@/lib/theme.mjs";
 
 const geistSans = Geist({
@@ -19,19 +20,20 @@ const geistMono = Geist_Mono({
 
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://masaki-portfolio.vercel.app"),
+  metadataBase: new URL(canonicalOrigin),
+  ...(!isPublicBuild(process.env) ? { robots: { index: false, follow: false } } : {}),
   title: {
     default: "Masaki Kono | Coffee Professional | Business & Technology",
     template: "%s | Masaki Kono",
   },
-  description: "Personal portfolio of Masaki Kono. Specialty coffee, roasting, quality control, international B2B sales and AI-assisted tool development.",
+  description: "Masaki Kono | STORK COFFEE. Free coffee tools, brewing and roasting guides, and a career across four countries. 無料コーヒーツール・抽出と焙煎の実践ガイド。",
 };
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Masaki Kono",
-  url: "https://masaki-portfolio.vercel.app",
+  url: canonicalOrigin,
   jobTitle: "Coffee Professional | Business & Technology",
   workLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressCountry: "JP" } },
   sameAs: [
@@ -49,7 +51,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ja" suppressHydrationWarning className="scroll-smooth overflow-x-hidden">
+    <html lang="en" suppressHydrationWarning className="scroll-smooth overflow-x-hidden">
       <head><script dangerouslySetInnerHTML={{ __html: THEME_INIT }} /></head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen bg-background text-foreground flex flex-col font-light selection:bg-action selection:text-on-action overflow-x-hidden w-full`}

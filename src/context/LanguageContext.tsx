@@ -1,6 +1,8 @@
 "use client";
 
 import React, { createContext, useContext, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { guideLocation, guidePath } from "@/lib/seo.mjs";
 import { translations } from "@/i18n/translations";
 
 type Language = "ja" | "en";
@@ -15,43 +17,40 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
-  const [lang, setLangState] = useState<Language>("en"); // Default to English for international recruiters
-  const [mounted, setMounted] = useState(false);
+  const location = guideLocation(usePathname());
+  const articleLang = location?.lang;
+  const router = useRouter();
+  const [preferredLang, setLangState] = useState<Language>("en");
+  const lang = location?.lang ?? preferredLang;
 
   React.useEffect(() => {
-    setMounted(true);
-    if (typeof window !== "undefined") {
-      let stored: Language | null = null;
-      try { stored = localStorage.getItem("mk_portfolio_lang") as Language | null; } catch { /* Storage may be disabled. */ }
-      if (stored === "ja" || stored === "en") {
-        setLangState(stored);
-      } else {
-        // Auto-detect browser language
-        const browserLang = navigator.language.startsWith("ja") ? "ja" : "en";
-        setLangState(browserLang);
-        try { localStorage.setItem("mk_portfolio_lang", browserLang); } catch { /* Language switching still works in memory. */ }
-      }
-    }
-  }, []);
+    // Browser preference is external to the server render. Apply after hydration.
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      let stored: string | null = null;
+      try { stored = localStorage.getItem("mk_portfolio_lang"); } catch { /* Optional storage. */ }
+      const next = articleLang ?? (stored === "ja" || stored === "en" ? stored : navigator.language.startsWith("ja") ? "ja" : "en");
+      setLangState(next);
+      try { localStorage.setItem("mk_portfolio_lang", next); } catch { /* Optional storage. */ }
+    });
+    return () => { cancelled = true; };
+  }, [articleLang]);
 
   const setLang = (newLang: Language) => {
     setLangState(newLang);
     if (typeof window !== "undefined") {
       try { localStorage.setItem("mk_portfolio_lang", newLang); } catch { /* Language switching still works in memory. */ }
     }
+    if (location && location.lang !== newLang) router.push(guidePath(location.slug, newLang));
   };
 
   React.useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   const t = translations[lang];
 
-  // Prevent hydration mismatch by not rendering content that depends on language until mounted
-  // However, returning children directly with default language is better for SEO.
-  // The mismatch flash is minor compared to SEO benefits.
   return (
     <LanguageContext.Provider value={{ lang, setLang, t }}>
-      <div style={{ opacity: mounted ? 1 : 0, transition: "opacity 0.2s" }}>
-        {children}
-      </div>
+      {children}
     </LanguageContext.Provider>
   );
 };

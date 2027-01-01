@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Coffee } from "lucide-react";
+import { guidePath } from "@/lib/seo.mjs";
 import { useLanguage } from "@/context/LanguageContext";
 import { demo, getAdGuest, membersEnabled, MEMBER_SESSION_EVENT } from "@/lib/member/client";
 import { productionOrigin, rakutenUrl, showRakuten } from "@/lib/gear/rakuten.mjs";
@@ -66,7 +67,7 @@ export function GearOverviewView({lang,session,preview=false}:{lang:Lang;session
           <h2 className="text-2xl font-light mb-3">{item.name}</h2>
           <p className="text-sm text-muted leading-relaxed mb-4">{item[lang]}</p>
           {item.id==="silk"&&<p className="text-xs text-muted leading-relaxed mb-4">{silkDisclosure[lang]}</p>}
-          <Link href={"/insights/coffee/"+item.slug} className="mt-auto inline-flex items-center gap-2 min-h-11 text-sm text-accent underline underline-offset-4">{ja?"実践ガイドを読む":"Read the brewing guide"}<ArrowUpRight size={15} aria-hidden="true"/></Link>
+          <a href={guidePath(item.slug,lang)} className="mt-auto inline-flex items-center gap-2 min-h-11 text-sm text-accent underline underline-offset-4">{ja?"実践ガイドを読む":"Read the brewing guide"}<ArrowUpRight size={15} aria-hidden="true"/></a>
           <Offer id={item.id} lang={lang} session={session} preview={preview}/>
         </article>)}
       </div>
@@ -96,6 +97,6 @@ export function GearAd({ids,tool=false}:{ids:readonly GearId[];tool?:boolean}){
   return <section className={(tool?"mx-auto max-w-3xl mb-12 w-[calc(100%_-_2.5rem)] ":"")+"mt-8 rounded-2xl border border-border bg-panel p-6"} aria-label={lang==="ja"?"関連器具の広告":"Related gear advertisements"}>
     <h2 className="text-xl font-light">{lang==="ja"?"関連する抽出器具":"Related brewing gear"}</h2>
     {selected.map(g=><div key={g.id} className="mt-5"><h3 className="text-base">{g.name}</h3><Offer id={g.id} lang={lang} session={session}/></div>)}
-    <p className="mt-5 text-xs text-muted">{lang==="ja"?"無料会員になると広告リンクが非表示になります。":"Affiliate links are hidden for free members."} <Link href="/members" className="text-accent underline">{lang==="ja"?"無料会員登録":"Join free"}</Link></p>
+    <p className="mt-5 text-xs text-muted">{lang==="ja"?"無料会員になると広告リンクが非表示になります。":"Affiliate links are hidden for free members."} <a href="/members" className="text-accent underline">{lang==="ja"?"無料会員登録":"Join free"}</a></p>
   </section>;
 }

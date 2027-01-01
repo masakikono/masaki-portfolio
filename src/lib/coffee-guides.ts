@@ -1,3 +1,5 @@
+import { guidePath } from "./seo.mjs";
+
 type Copy = {
   title: string;
   description: string;
@@ -8,6 +10,7 @@ export type CoffeeGuide = {
   slug: string;
   ja: Copy;
   en: Copy;
+  sources?: {url: string; ja: string; en: string}[];
   tools: { href: string; ja: string; en: string }[];
 };
 
@@ -180,6 +183,60 @@ export const coffeeGuides: CoffeeGuide[] = [
       }
     ]
   },
+  {
+    slug:"extraction-yield",
+    ja:{
+      title:"コーヒーの抽出率（EY）とTDSの計算方法",
+      description:"抽出液の重量・粉量・TDSから抽出率を計算する方法。具体例と測定時の注意点を解説します。",
+      sections:[
+        {title:"TDSと抽出率は何が違う？",body:"TDSは飲み物に溶け込んだ固形分の質量割合で、濃度の目安です。EYは使った乾燥コーヒー粉に対し、抽出液に回収された固形分の割合です。濃いコーヒーが必ずしも高い抽出率になるわけではありません。"},
+        {title:"計算式と具体例",body:"EY（%）＝抽出液重量（g）× TDS（%）÷ 乾燥粉量（g）。例えば粉15g、抽出液210g、TDS 1.35%なら、210 × 1.35 ÷ 15 = 18.9%。注いだ湯が240gでも、計算に使うのはカップに回収した210gです。これは計算例であり、実測データではありません。"},
+        {title:"測定を安定させる",body:"抽出液を均一に混ぜ、コーヒー用屈折計の校正、温度、試料のろ過などは機器メーカーの指示に従ってください。TDSの小さな誤差も結果に響きます。例えば上の条件でTDSが1.30%なら18.2%、1.40%なら19.6%になります。"},
+        {title:"数字と味を合わせて判断する",body:"抽出率は味の良し悪しを単独で判定する数値ではありません。器具や粉層内の抽出の均一性、豆、水、焙煎、感覚評価も重要です。特に浸漬式では粉に残った液体もあるため、このカップ内の回収量による簡便な計算値と区別して解釈しましょう。"},
+      ],
+      exercise:"同じ豆・湯量で挽き目だけを変えた2杯を比較。抽出液重量、TDS、EYと味のメモを残し、どちらが好みか確認してみましょう。",
+    },
+    en:{
+      title:"Coffee extraction yield (EY) and TDS: how to calculate",
+      description:"Calculate extraction yield from beverage weight, dry dose and TDS, with a worked example and measurement tips.",
+      sections:[
+        {title:"TDS versus extraction yield",body:"TDS is the mass fraction of dissolved solids in the beverage and describes strength. EY estimates the fraction of the original dry grounds recovered as dissolved solids in the beverage. A stronger cup is not necessarily a higher-yield cup."},
+        {title:"Formula and worked example",body:"EY (%) = beverage mass (g) × TDS (%) ÷ dry dose (g). With a 15 g dose, 210 g beverage and 1.35% TDS, the result is 210 × 1.35 ÷ 15 = 18.9%. Even if you poured 240 g of water, use the 210 g collected in the cup. This is an illustrative calculation, not measured data."},
+        {title:"Measure consistently",body:"Mix the beverage uniformly and follow your coffee refractometer's instructions for calibration, temperature and sample filtration. Small TDS differences matter: at 1.30% the example yields 18.2%, and at 1.40% it yields 19.6%."},
+        {title:"Interpret numbers alongside taste",body:"EY alone does not establish quality. Extraction uniformity, brewer, beans, water, roast and sensory assessment all matter. With immersion, dissolved solids also remain in liquid retained by the grounds; distinguish this simple beverage-recovery estimate from total extraction."},
+      ],
+      exercise:"Compare two brews with only grind size changed. Record beverage mass, TDS, EY and taste, and decide which you prefer.",
+    },
+    tools:[{href:"/bench",ja:"無料の抽出率計算ツール",en:"Free EY calculator"},{href:"/brew-advisor",ja:"抽出の味改善ツール",en:"Brew Taste Advisor"}],
+    sources:[{url:"https://pmc.ncbi.nlm.nih.gov/articles/PMC6668809/",ja:"研究論文：抽出の均一性とEYの計算式（2019）",en:"Research paper: extraction uniformity and the EY equation (2019)"}],
+  },
+  {
+    slug:"roast-development-time-ratio",
+    ja:{
+      title:"コーヒー焙煎のDTRとは？計算方法と記録のコツ",
+      description:"一次ハゼから煎り止めまでの時間と総焙煎時間からDTRを計算し、焙煎記録を比較する方法。",
+      sections:[
+        {title:"DTRの意味",body:"Development Time Ratio（DTR）は、一次ハゼの開始から排出までのデベロップメントタイムが、投入から排出までの総焙煎時間に占める割合です。時間の比率であり、温度や豆の内部状態を直接示す数値ではありません。"},
+        {title:"タイマーで計算する",body:"DTR（%）＝（排出時刻 − 一次ハゼ開始時刻）÷ 総焙煎時間 × 100。例えば総焙煎9分30秒（570秒）、一次ハゼ8分10秒（490秒）ならデベロップメント80秒、DTRは約14.0%。ここでの数値は計算例です。"},
+        {title:"記録する基準を統一する",body:"投入を開始点にし、黄変、一次ハゼ開始、排出を同じ判断基準で記録します。ハゼが聞き取りにくい場合には推定だったこともメモに残します。焙煎機や投入量、水分、温度の測定位置も記録しておくと比較しやすくなります。"},
+        {title:"DTRだけを目標にしない",body:"同じDTRでも総焙煎時間、温度推移、火力、排出温度などが違えば結果は同じとは限りません。豆の特性とカッピング結果を優先し、DTRは再現性を高める比較指標の一つとして使いましょう。"},
+      ],
+      exercise:"既存の安全な焙煎手順を守り、黄変・一次ハゼ・排出時刻を記録。次のカッピングで味を比較してみましょう。",
+    },
+    en:{
+      title:"Coffee roasting DTR: calculation and logging",
+      description:"Calculate development time ratio from first crack and total roast time, then compare roast records.",
+      sections:[
+        {title:"What DTR describes",body:"Development time ratio is the share of total roast time from charge to drop that occurs between the start of first crack and drop. It is a time ratio, not a direct measure of temperature or internal bean development."},
+        {title:"Calculate from a timer",body:"DTR (%) = (drop time − first-crack start time) ÷ total roast time × 100. If total time is 9:30 (570 seconds) and first crack begins at 8:10 (490 seconds), development lasts 80 seconds and DTR is approximately 14.0%. These are illustrative numbers."},
+        {title:"Use consistent logging conventions",body:"Start at charge and log yellowing, the beginning of first crack and drop consistently. Note uncertain first-crack timings, roaster type, batch size, moisture and temperature probe position where available."},
+        {title:"Do not optimize DTR alone",body:"Two roasts with the same DTR may differ in total duration, temperature trajectory, energy input and drop temperature. Prioritize bean characteristics and cupping outcomes; use DTR as one comparison metric for repeatability."},
+      ],
+      exercise:"Follow your existing safe roasting procedure; log yellowing, first crack and drop. Compare the results in a subsequent cupping.",
+    },
+    tools:[{href:"/roast-timer",ja:"無料の焙煎タイマー",en:"Free Roast Timer"},{href:"/cup-journal",ja:"カッピング記録",en:"Cup Journal"}],
+    sources:[{url:"https://www.lecole.jp/topics/blog/detail/3830.php",ja:"レコールバンタン：DTRと焙煎記録の解説",en:"L'École Vantan: DTR and roasting records (Japanese)"}],
+  },
 ];
 
-export const guideUrl = (slug: string) => `/insights/coffee/${slug}`;
+export const guideUrl = guidePath;
