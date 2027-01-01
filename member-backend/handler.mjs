@@ -71,6 +71,12 @@ export async function onRequest({request:req,env}){
    if(sealed.length>3600)return denied();
    return redirect(c.origin+"/members",[cookie(PKCE,"",0),cookie(SESSION,sealed,Math.floor(seconds))]);
   }
+  // Advertisement eligibility is deliberately conservative: no server session cookie
+  // and no in-progress sign-in. No provider call, email, user ID or tracking.
+  if(route==="ad-state"&&req.method==="GET"){
+   const state=cookies(req);
+   return response({guest:!Object.hasOwn(state,SESSION)&&!Object.hasOwn(state,PKCE)});
+  }
   const a=await auth(c,req);
   if(route==="session"&&req.method==="GET"){
    if(!a)return response({signedIn:false,subscribed:false},200);

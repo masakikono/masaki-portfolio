@@ -22,3 +22,14 @@ test("mock provider: session cookie validated and identity only from provider",a
   const r2=await call("records",{method:"POST",headers:{Cookie:session,Origin:env.MEMBER_ORIGIN,"Content-Type":"application/json"},body:JSON.stringify({...sample,user_id:"evil"})});assert.equal(r2.status,400);
  }finally{globalThis.fetch=real;}
 });
+
+test("advertising eligibility conservatively hides ads for any session or pending sign-in cookie",async()=>{
+ const real=globalThis.fetch;globalThis.fetch=async()=>{throw Error("must not call provider");};
+ try{
+  const guest=await call("ad-state");assert.deepEqual(await guest.json(),{guest:true});assert.match(guest.headers.get("Cache-Control"),/no-store/);
+  for(const Cookie of ["__Host-stork-session=opaque","__Host-stork-session=","__Host-stork-pkce=pending"]){
+    const resp=await call("ad-state",{headers:{Cookie}});assert.deepEqual(await resp.json(),{guest:false});
+  }
+  assert.equal((await call("ad-state",{},{})).status,503);
+ }finally{globalThis.fetch=real;}
+});

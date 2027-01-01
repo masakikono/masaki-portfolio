@@ -16,11 +16,8 @@ jobs:
     env:
       SITE_URL: https://masakikono-portfolio.pages.dev
       NEXT_PUBLIC_MEMBER_MODE: live
-      NEXT_PUBLIC_GEAR_MODE: live
-      NEXT_PUBLIC_GEAR_EY_URL: ${{ vars.STORK_GEAR_EY_URL }}
-      NEXT_PUBLIC_GEAR_ROAST_URL: ${{ vars.STORK_GEAR_ROAST_URL }}
-      NEXT_PUBLIC_GEAR_BREW_URL: ${{ vars.STORK_GEAR_BREW_URL }}
-      NEXT_PUBLIC_GEAR_CUP_URL: ${{ vars.STORK_GEAR_CUP_URL }}
+      NEXT_PUBLIC_GEAR_MODE: ${{ github.ref == 'refs/heads/master' && 'live' || 'disabled' }}
+      STORK_GOOGLE_VERIFICATION: ${{ github.ref == 'refs/heads/master' && vars.STORK_GOOGLE_VERIFICATION || '' }}
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@v4
@@ -45,7 +42,7 @@ jobs:
           sed -i '1i export const dynamic = "force-static";' src/app/{robots,sitemap}.ts
           sed -i '/const \[subject, setSubject\]/,/^  const contactData =/ { /const contactData =/!d; }; /<form onSubmit={handleSubmit}/,/<\/form>/d' src/components/Contact.tsx
           find public -iname '*.pdf' -delete
-          node --test tests/member.test.mjs tests/gear.test.mjs tests/theme.test.mjs
+          node --test tests/member.test.mjs tests/gear.test.mjs tests/theme.test.mjs tests/search-verification.test.mjs tests/coffee-guides.test.mjs
           npm run build
           if grep -rIl 'masaki_kono_resume.pdf' out; then exit 1; fi
           if grep -qi '<form' out/contact.html; then exit 1; fi
@@ -65,6 +62,11 @@ jobs:
           test ! -e out/api
           node member-backend/package-worker.mjs production
           test -s out/_worker.js
+          grep -q 'ad-state' out/_worker.js
+          if [ "$NEXT_PUBLIC_GEAR_MODE" = "live" ]; then
+            test -s out/coffee-tools/gear.html
+            grep -q '/coffee-tools/gear' out/sitemap.xml
+          fi
           grep -q "$SITE_URL" out/sitemap.xml
           grep -q "$SITE_URL" out/index.html
           find out -type f ! -name '*.js' ! -name '*.css' ! -name '*.txt' ! -name '*.html' | sort

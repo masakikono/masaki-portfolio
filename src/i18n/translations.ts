@@ -104,8 +104,11 @@ export const translations = {
         {
           id: "cafe-web-design",
           name: "カフェ・ロースター向けWeb制作",
-          price: "個別見積もり",
-          description: "初めてのお客様がスマホでメニューや営業時間、アクセスをすぐに確認できるサイトを作ります。バリスタの経験を生かし、お店の魅力が伝わる構成を一緒に考え、制作にAIを活用します。",
+          price: "¥30,000〜",
+          description: "カフェ・ロースタリー向けの小規模なWebサイト。コーヒー業界での実務経験を生かし、お客様がメニューや営業時間、アクセスをスマホで確認できるサイトを制作します。",
+          scopeTitle: "基本制作プラン",
+          scope: ["1ページ・スマートフォン対応", "メニュー・営業時間・アクセス・SNSへの導線", "ご提供いただいた写真と文章を掲載", "初稿後の軽微な修正2回"],
+          scopeNote: "日英対応、追加ページ、更新代行は別途見積もり。独自ドメイン・有料サービス・EC・予約システムは基本プランに含まれません。納期・費用は制作前に合意します。相談だけでも構いません。",
           image: "/images/laughing-laptop.jpg",
           checkoutUrl: emailHref,
           buttonText: "Web制作をメールで相談する"
@@ -264,8 +267,11 @@ export const translations = {
         {
           id: "cafe-web-design",
           name: "Web Design for Cafés & Roasters",
-          price: "Custom quote",
-          description: "I build mobile-friendly websites that make it easy to find your menu, hours and directions. Drawing on my experience as a barista, I work with you to tell your café’s story and use AI to help build the site.",
+          price: "From ¥30,000",
+          description: "A compact, mobile-friendly website for cafés and roasteries, informed by my experience in specialty coffee. Help customers find your menu, opening hours and location.",
+          scopeTitle: "Starter website package",
+          scope: ["One mobile-friendly page", "Menu, opening hours, directions and social links", "Your supplied photos and text", "Two rounds of minor revisions"],
+          scopeNote: "Bilingual content, extra pages and ongoing updates are quoted separately. Custom domains, paid services, ecommerce and booking systems are excluded. We agree on timing and price before work starts. Enquiries are welcome.",
           image: "/images/laughing-laptop.jpg",
           checkoutUrl: emailHref,
           buttonText: "EMAIL ABOUT WEB DESIGN"

@@ -24,6 +24,12 @@ export async function getSession():Promise<Session>{
   if(!demo)return api<Session>("session");
   const d=readDemo();return {signedIn:d.signedIn,subscribed:d.subscribed,...(d.signedIn?{email:"demo@example.invalid"}:{})};
 }
+export async function getAdGuest():Promise<boolean>{
+  if(!membersEnabled)return false;
+  if(demo)return !readDemo().signedIn;
+  const state=await api<{guest?:unknown}>("ad-state");
+  return state.guest===true;
+}
 export async function login(){
   if(!demo){window.location.assign("/api/members/login");return;}
   const d=readDemo();writeDemo({...d,signedIn:true});notifySessionChange();

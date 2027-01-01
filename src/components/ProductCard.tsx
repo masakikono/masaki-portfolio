@@ -2,6 +2,8 @@
 
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { useLanguage } from "@/context/LanguageContext";
 import { motion } from "framer-motion";
 import { Calendar, Mail } from "lucide-react";
 import { emailHref } from "@/lib/inquiry";
@@ -13,6 +15,9 @@ interface ProductCardProps {
     price: string;
     description: string;
     schedule?: string;
+    scopeTitle?: string;
+    scope?: string[];
+    scopeNote?: string;
     image: string;
     checkoutUrl: string;
     buttonText: string;
@@ -21,6 +26,8 @@ interface ProductCardProps {
 }
 
 const ProductCard = ({ product }: ProductCardProps) => {
+  const {lang} = useLanguage();
+  const ja = lang === "ja";
   const isEmail = product.checkoutUrl === emailHref;
   const ActionIcon = isEmail ? Mail : Calendar;
   return (
@@ -58,8 +65,29 @@ const ProductCard = ({ product }: ProductCardProps) => {
           {product.description}
         </p>
 
+        {product.scope && (
+          <div className="mb-6 border-t border-border pt-5">
+            <h3 className="text-sm font-semibold text-foreground mb-3">{product.scopeTitle}</h3>
+            <ul className="list-disc pl-5 space-y-2 text-sm text-muted">
+              {product.scope.map(item => <li key={item}>{item}</li>)}
+            </ul>
+            {product.scopeNote && <p className="mt-4 text-xs leading-relaxed text-muted">{product.scopeNote}</p>}
+          </div>
+        )}
+
         {product.schedule && (
           <p className="mb-5 text-sm text-muted">{product.schedule}</p>
+        )}
+
+        {product.id === "cafe-web-design" && (
+          <div className="mb-5 space-y-4">
+            <Link href="/products/cafe-demo" className="flex items-center justify-center min-h-11 rounded-xl border border-accent text-accent text-sm font-medium hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-accent">
+              {ja ? "制作サンプルを見る（架空店舗）" : "View a fictional café website example"}
+            </Link>
+            <p className="text-xs text-muted leading-relaxed">
+              {ja ? "ご相談時には、店舗名・作りたいページ・希望時期を分かる範囲でお知らせください。初回は相談のみで、申込や決済は発生しません。" : "For an enquiry, share your shop name, website needs and preferred timing if known. An initial enquiry does not commit you to a purchase."}
+            </p>
+          </div>
         )}
 
         {product.disabled ? (

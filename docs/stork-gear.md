@@ -1,7 +1,4 @@
-# STORK COFFEE gear placement
-
-No actual affiliate URL is set. Guests see a placement only when its approved direct Amazon Japan product URL is configured in the matching repository variable (STORK_GEAR_EY_URL, STORK_GEAR_ROAST_URL, STORK_GEAR_BREW_URL, STORK_GEAR_CUP_URL). Use canonical https://www.amazon.co.jp/dp/ASIN?tag=YOUR-APPROVED-TAG. Do not use shortened links, generic searches, private identifiers, or unapproved tags. Confirm the exact product and program approval before setting each variable. Other providers are deliberately unsupported until their terms are reviewed.
-
-Only the Cloudflare production workflow sets live mode. Vercel stays noncommercial, and the host is independently checked. The component hides ads for signed-in members and whenever session status is unknown. No ad network, cookies, user identifiers, or third-party scripts are added.
-
-Local visual demo: NEXT_PUBLIC_MEMBER_MODE=demo NEXT_PUBLIC_GEAR_MODE=preview npm run dev. Open localhost; sign in to the simulated account to hide gear cards. No production authentication, no data transfers. Do not deploy demo mode.
+# STORK COFFEE recommended gear
+Four approved Rakuten text links are configured in config/rakuten-links.json. URL validation requires the exact Rakuten affiliate origin, product destination, and text-link format; the original URL is preserved. No link images, ad scripts, personal identifiers or external tracking are added.
+Only the Cloudflare production build can bundle the links. In the browser the exact production origin and a verified guest state are required; a session cookie or pending OAuth sign-in, unavailable API, or unknown state hides affiliate placements. Vercel Hobby is noncommercial with no affiliate purchase links or member API. Regular educational articles are available without sign-in.
+Local visual simulation: NEXT_PUBLIC_MEMBER_MODE=demo NEXT_PUBLIC_GEAR_MODE=preview npm run dev. Open localhost and use the simulated account; real external purchase links are disabled. Never deploy demo mode.

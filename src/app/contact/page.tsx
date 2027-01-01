@@ -1,6 +1,7 @@
 import Contact from "@/components/Contact";
 
 export const metadata = {
+  alternates: { canonical: "/contact" },
   title: "Contact",
   description: "Contact Masaki Kono by email, LinkedIn or Instagram about coffee, web design and collaborations.",
 };
@@ -12,3 +13,4 @@ export default function ContactPage() {
     </main>
   );
 }
+

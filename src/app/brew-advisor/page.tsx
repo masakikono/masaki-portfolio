@@ -9,5 +9,6 @@ export const metadata: Metadata = {
 };
 
 export default function BrewAdvisorPage() {
-  return <><BrewAdvisor /><ToolGear kind="brew" /></>;
+  return <><BrewAdvisor /><ToolGear /></>;
 }
+

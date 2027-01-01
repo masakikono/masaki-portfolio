@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { GearEntry } from "@/components/RecommendedGear";
+import CoffeeGuideList from "@/components/CoffeeGuideList";
 import { membersEnabled } from "@/lib/member/client";
 import { ArrowUpRight, BookOpen, Calculator, Coffee, Timer } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
@@ -60,6 +62,7 @@ export default function CoffeeTools() {
             );
           })}
         </div>
+        <div className="mt-16"><GearEntry/><CoffeeGuideList /></div>
       </div>
     </main>
   );

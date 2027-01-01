@@ -3,6 +3,8 @@
 "use client";
 
 import React from "react";
+import { GearEntry } from "@/components/RecommendedGear";
+import CoffeeGuideList from "@/components/CoffeeGuideList";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
 import { ArrowUpRight, BookOpen } from "lucide-react";
@@ -23,6 +25,8 @@ const Insights = () => {
         <p className="text-lg md:text-xl font-light text-muted max-w-2xl mx-auto">{insightsData.content}</p>
       </div>
 
+      <div className="w-full max-w-6xl"><GearEntry/></div>
+      <CoffeeGuideList />
       <a href="https://masakikono.substack.com/" target="_blank" rel="noopener noreferrer" className="mb-12 w-full max-w-6xl rounded-2xl border border-accent/30 bg-panel/40 p-8 hover:border-accent">
         <span className="text-xs tracking-widest text-accent">SUBSTACK</span>
         <h3 className="mt-3 text-2xl text-foreground">{lang === "ja" ? "焙煎ノート・発信はこちら" : "Roasting notes & writing"}</h3>
@@ -83,4 +87,5 @@ const Insights = () => {
 };
 
 export default Insights;
+
 

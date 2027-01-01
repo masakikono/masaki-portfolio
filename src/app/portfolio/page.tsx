@@ -2,6 +2,7 @@ import React from "react";
 import Gallery from "@/components/Gallery";
 
 export const metadata = {
+  alternates: { canonical: "/portfolio" },
   title: "Portfolio",
   description:
     "Explore Masaki Kono’s photography gallery.",
@@ -16,3 +17,4 @@ export default function PortfolioPage() {
     </main>
   );
 }
+
