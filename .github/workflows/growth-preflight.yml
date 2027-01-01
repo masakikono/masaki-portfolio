@@ -1,0 +1,50 @@
+name: Coffee guide release preflight (no deployment)
+on:
+  push:
+    branches: [growth-preflight-20270102]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: growth-release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test and build noncommercial Vercel variant
+        working-directory: growth-release
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          npm audit
+          node --test tests/*.test.mjs
+          VERCEL=1 VERCEL_ENV=production npm run build
+      - name: Export Cloudflare variant without deployment
+        run: |
+          mkdir growth-release-cf
+          rsync -a --exclude=.git --exclude=.next growth-release/ growth-release-cf/
+          cd growth-release-cf
+          export SITE_URL=https://masakikono-portfolio.pages.dev NEXT_PUBLIC_MEMBER_MODE=live NEXT_PUBLIC_GEAR_MODE=live
+          find src -type f \( -name '*.tsx' -o -name '*.ts' \) -exec sed -i "s|https://masaki-portfolio.vercel.app|$SITE_URL|g" {} +
+          sed -i "s/export const runtime = 'edge';/export const dynamic = 'force-static';/" src/app/opengraph-image.tsx
+          rm -rf src/app/api
+          sed -i '/const nextConfig: NextConfig = {/a\  output: "export",' next.config.ts
+          sed -i '/^  images: {/a\    unoptimized: true,' next.config.ts
+          sed -i '1i export const dynamic = "force-static";' src/app/{robots,sitemap}.ts
+          sed -i '/const \[subject, setSubject\]/,/^  const contactData =/ { /const contactData =/!d; }; /<form onSubmit={handleSubmit}/,/<\/form>/d' src/components/Contact.tsx
+          find public -iname '*.pdf' -delete
+          npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Browser test using isolated synthetic sessions
+        run: |
+          python -m venv "$RUNNER_TEMP/browser-test"
+          "$RUNNER_TEMP/browser-test/bin/pip" install --only-binary=:all: --disable-pip-version-check playwright==1.51.0 lxml==5.3.2
+          "$RUNNER_TEMP/browser-test/bin/python" growth-release/tests/growth-browser-preflight.py
