@@ -272,6 +272,7 @@ export default function BrewAdvisor() {
             </> : <div className="flex min-h-[300px] flex-col items-start justify-center text-muted"><Sparkles size={30} strokeWidth={1} className="text-accent mb-6" /><h2 className="text-xl text-foreground mb-3">{say("次の一杯のヒント", "Your next-brew ideas")}</h2><p className="leading-relaxed text-sm max-w-xs">{say("味の感想を入力するか、近い味を選んで「改善案を見る」を押してください。", "Describe the cup or select a taste, then tap Get suggestions.")}</p></div>}
           </section>
         </div>
+        <Link href={jp ? "/ja/insights/coffee/coffee-taste-adjustment" : "/insights/coffee/coffee-taste-adjustment"} className="inline-flex items-center min-h-11 mt-6 text-sm text-accent underline underline-offset-4">{say("酸味・苦味を調整する実践ガイド", "Guide: adjusting sour or bitter coffee")} →</Link>
         <p className="text-xs text-muted mt-8 max-w-3xl leading-relaxed">{say("味の表現から一般的な抽出調整を選ぶ簡易ツールです。AIによる味の測定や原因の確定は行いません。入力した内容は自動で送信・保存しません。", "This simple guide maps taste descriptions to common brewing adjustments. It does not measure flavor or diagnose a cause. Your inputs are not automatically sent or saved.")}{" "}<a href="https://sca.coffee/sca-news/25/issue-13/towards-a-new-brewing-chart-xpj8t" target="_blank" rel="noopener noreferrer" className="underline decoration-[#daa520] hover:text-foreground">{say("抽出の考え方（SCA）", "Brewing concepts (SCA)")}</a></p>
       </div>
     </main>

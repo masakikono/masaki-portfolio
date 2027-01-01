@@ -123,6 +123,7 @@ export default function CupJournal(){
       <div className="mb-6 rounded-xl border border-accent/25 bg-accent/5 px-4 py-3 text-sm text-muted leading-relaxed">{tr("記録はこのブラウザ内に保存され、会員保存を選ばない限り外部に送信されません。端末やCloudflare・Vercel間では同期しません。履歴を消す前にCSVでバックアップしてください。","Records stay in this browser unless you explicitly save to your member journal. Devices and site domains do not sync. Export a CSV backup before clearing browser data.")}</div>
       {problem&&<p role="alert" className="text-danger mb-4">{tr("保存データを読み込めません。上書きを避けるため編集を停止しています。","Stored data could not be read. Editing is disabled to prevent overwriting it.")}</p>}
       {feedback&&<div role={feedback.type==="error"?"alert":"status"} className={`mb-4 border rounded-lg p-3 text-sm ${feedback.type==="error"?"border-red-400/50 text-danger":"border-emerald-400/40 text-success"}`}>{status}</div>}
+      <Link href={tr("/ja/insights/coffee/coffee-cupping-cva","/insights/coffee/coffee-cupping-cva")} className="inline-flex items-center min-h-11 mb-4 text-sm text-accent underline underline-offset-4">{tr("CVA評価とカッピングの記録方法","Guide: CVA and comparing cupping records")} →</Link>
       <nav aria-label={tr("カッピングメニュー","Journal views")} className="flex flex-wrap gap-2 mb-8 border-b border-border pb-3">
         {([["journal",tr("記録一覧","Journal")],["compare",tr("比較","Compare")+" ("+compare.length+"/2)"],["guide",tr("使い方","Guide")]] as const).map(([k,title])=><button key={k} className={btn+(tab===k?" !border-accent !text-accent":"")} aria-pressed={tab===k} onClick={()=>setTab(k)}>{title}</button>)}
       </nav>
