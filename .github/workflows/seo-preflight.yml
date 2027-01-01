@@ -40,8 +40,11 @@ jobs:
           sed -i '/const \[subject, setSubject\]/,/^  const contactData =/ { /const contactData =/!d; }; /<form onSubmit={handleSubmit}/,/<\/form>/d' src/components/Contact.tsx
           find public -iname '*.pdf' -delete
           npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Browser test using isolated synthetic sessions
         run: |
           python -m venv "$RUNNER_TEMP/browser-test"
-          "$RUNNER_TEMP/browser-test/bin/pip" install --disable-pip-version-check playwright==1.51.0 lxml==5.3.2
+          "$RUNNER_TEMP/browser-test/bin/pip" install --only-binary=:all: --disable-pip-version-check playwright==1.51.0 lxml==5.3.2
           "$RUNNER_TEMP/browser-test/bin/python" seo-review/tests/seo-browser-preflight.py
