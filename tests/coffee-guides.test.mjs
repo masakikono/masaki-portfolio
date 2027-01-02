@@ -12,7 +12,7 @@ test("guide routes are unique, fixed and internal", () => {
     for (const source of guide.sources ?? []) {
       const u = new URL(source.url);
       assert.equal(u.protocol, "https:");
-      assert.ok(["pmc.ncbi.nlm.nih.gov","www.lecole.jp","sca.coffee","doi.org"].includes(u.hostname));
+      assert.ok(["pmc.ncbi.nlm.nih.gov","www.lecole.jp","sca.coffee","doi.org","shop.hariocorp.co.jp","aeropress.com","help.aeropress.com","beandycoffee.com"].includes(u.hostname));
       assert.equal(u.search, ""); assert.equal(u.username, ""); assert.equal(u.password, "");
     }
     for (const tool of guide.tools) {
@@ -42,9 +42,11 @@ test("the two new guides link to their primary tools and trusted source URLs", (
   assert.ok(cup.sources.some(s => s.url === "https://sca.coffee/research/coffee-standards/"));
 });
 
-test("new long-form guides meet the editorial minimum in Japanese and cover the topic in English", () => {
-  for (const slug of ["coffee-taste-adjustment", "coffee-cupping-cva"]) {
-    const guide = coffeeGuides.find(g => g.slug === slug);
+test("all eight guides meet the editorial minimum in Japanese and cover the topic in English", () => {
+  for (const guide of coffeeGuides) {
+    const slug = guide.slug;
+    assert.ok(guide.sources?.length, `${slug}: missing reference`);
+    assert.ok(guide.ja.sections.length >= 8 && guide.en.sections.length >= 8);
     const body = guide.ja.sections.map(s => s.body).join("").replace(/\s/g, "");
     assert.ok([...body].length >= 2500, `${slug}: Japanese body is too short`);
     assert.ok(guide.en.sections.map(s => s.body).join(" ").trim().split(/\s+/).length >= 700);
